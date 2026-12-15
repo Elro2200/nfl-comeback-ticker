@@ -1,0 +1,12 @@
+# Python & nflverse data cache
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+audit/nflverse_cache/
+*.parquet
+
+# macOS / Editor
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,2009 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090C11" />
+  <title>Comeback Ticker · Live NFL Comeback Rate &amp; Weekly Audit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-page: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --bg-row-hover: #F8FAFC;
+      --border: #E2E8F0;
+      --text-1: #0F172A;
+      --text-2: #475569;
+      --text-3: #64748B;
+    }
+    html.dark {
+      --bg-page: #090C11;
+      --bg-surface: #0F141D;
+      --bg-subtle: #161D29;
+      --bg-row-hover: #141B27;
+      --border: #1E293B;
+      --text-1: #F8FAFC;
+      --text-2: #94A3B8;
+      --text-3: #64748B;
+    }
+    html {
+      height: auto;
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      background: var(--bg-page);
+      color: var(--text-1);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-overflow-scrolling: touch;
+      overflow-x: clip;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    button, select, input { touch-action: manipulation; }
+    .surface { background: var(--bg-surface); border: 1px solid var(--border); }
+    .subtle { background: var(--bg-subtle); border: 1px solid var(--border); }
+    .divider { border-color: var(--border); }
+    .t1 { color: var(--text-1); }
+    .t2 { color: var(--text-2); }
+    .t3 { color: var(--text-3); }
+    .ticker-row { transition: background 120ms ease; }
+    .ticker-row:hover { background: var(--bg-row-hover); }
+    .ticker-row:active { background: var(--bg-row-hover); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* Mobile bottom sheet (<768px), Desktop right slide-over (>=768px) */
+    .drawer-closed { transform: translateY(100%); pointer-events: none; }
+    .drawer-open { transform: translateY(0); pointer-events: auto; }
+    @media (min-width: 768px) {
+      .drawer-closed { transform: translateX(100%); }
+      .drawer-open { transform: translateX(0); }
+    }
+    .safe-pb { padding-bottom: max(1rem, env(safe-area-inset-bottom, 1rem)); }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .live-dot { animation: pulseDot 1.6s infinite; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Minimal Stock-Ticker Header -->
+  <header class="sticky top-0 z-30 surface border-x-0 border-t-0">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between gap-2 sm:gap-3">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 sm:w-7 sm:h-7 rounded-lg bg-emerald-600 flex items-center justify-center text-white shrink-0">
+          <i data-lucide="activity" class="w-4 h-4"></i>
+        </div>
+        <div class="min-w-0 flex items-center gap-2">
+          <span class="font-bold tracking-tight text-sm sm:text-base t1 truncate">Comeback Ticker</span>
+          <span id="feed-pill" class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-mono subtle t2 shrink-0">
+            <span id="feed-dot" class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+            <span id="feed-label">Demo Sim</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="btn-live-watch" type="button" class="min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-semibold text-xs flex items-center gap-1.5 transition whitespace-nowrap">
+          <i data-lucide="radio" class="w-3.5 h-3.5 shrink-0"></i>
+          <span id="live-watch-text">Live Watch</span>
+        </button>
+
+        <button id="btn-open-audit" type="button" class="min-h-[38px] sm:min-h-0 px-2.5 py-1.5 rounded-lg subtle hover:border-blue-500 active:scale-[0.98] t1 font-semibold text-xs flex items-center gap-1.5 transition whitespace-nowrap" title="Weekly Performance Audit">
+          <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-emerald-500 shrink-0"></i>
+          <span class="hidden xs:inline sm:inline">Audit</span>
+          <span id="audit-badge" class="px-1.5 py-0.2 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-mono text-[10px]">0</span>
+        </button>
+
+        <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg subtle text-xs">
+          <i data-lucide="bell" class="w-3.5 h-3.5 text-amber-500"></i>
+          <label for="alert-threshold" class="t3 text-[11px]">Ping</label>
+          <select id="alert-threshold" class="bg-transparent font-mono font-semibold t1 text-xs focus:outline-none cursor-pointer">
+            <option value="18">≥18%</option>
+            <option value="22" selected>≥22%</option>
+            <option value="25">≥25%</option>
+            <option value="30">≥30%</option>
+            <option value="35">≥35%</option>
+          </select>
+        </div>
+
+        <button id="btn-sound" type="button" class="w-9 h-9 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg subtle t2 hover:t1 active:scale-95 transition" title="Toggle alert chime" aria-label="Toggle alert chime">
+          <i id="sound-icon" data-lucide="volume-2" class="w-4 h-4"></i>
+        </button>
+
+        <button id="btn-theme" type="button" class="w-9 h-9 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg subtle t2 hover:t1 active:scale-95 transition" title="Toggle light/dark mode" aria-label="Toggle light/dark mode">
+          <i id="theme-icon" data-lucide="sun" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Live ESPN Watch Status Strip (visible only in Live Watch mode) -->
+  <div id="espn-strip" class="hidden border-b divider bg-blue-500/10">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 live-dot shrink-0"></span>
+        <span id="espn-status-msg" class="t1 font-medium leading-snug">Connecting to ESPN live NFL scoreboard...</span>
+      </div>
+      <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2 font-mono text-[11px] t2">
+        <div class="flex items-center gap-1.5">
+          <span id="watch-last-sync">Last: —</span>
+          <span>·</span>
+          <span id="watch-countdown">Next: 30s</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-refresh-espn" type="button" class="min-h-[32px] sm:min-h-0 px-2.5 py-1 rounded-md subtle hover:border-blue-500 t1 font-sans font-medium">Refresh</button>
+          <button id="btn-test-alert" type="button" class="min-h-[32px] sm:min-h-0 px-2.5 py-1 rounded-md bg-emerald-600/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 font-sans font-medium">Test Chime</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Comeback Alert Strip -->
+  <div id="alert-banner" class="hidden border-b divider bg-emerald-500/10">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2.5 text-xs">
+      <div class="flex items-start sm:items-center gap-2 min-w-0">
+        <span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-mono font-bold text-[10px] shrink-0 mt-0.5 sm:mt-0">LOCKED</span>
+        <span id="alert-banner-text" class="font-medium t1 leading-snug sm:truncate"></span>
+      </div>
+      <button id="btn-alert-inspect" type="button" class="min-h-[34px] sm:min-h-0 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-semibold text-[11px] shrink-0 transition whitespace-nowrap">
+        View Spot →
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Stock-Ticker Board -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 py-3.5 sm:py-5 space-y-3 sm:space-y-4 overflow-x-clip">
+
+    <!-- Filter & Sort Bar -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3">
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
+        <button data-filter="all" type="button" class="filter-btn min-h-[38px] sm:min-h-0 px-3.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white whitespace-nowrap shrink-0 transition">All Active</button>
+        <button data-filter="alert" type="button" class="filter-btn min-h-[38px] sm:min-h-0 px-3.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium subtle t2 hover:t1 whitespace-nowrap shrink-0 transition">Locked Spots <span id="alert-count-pill" class="font-mono ml-1 opacity-80">0</span></button>
+        <button data-filter="optimal" type="button" class="filter-btn min-h-[38px] sm:min-h-0 px-3.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium subtle t2 hover:t1 whitespace-nowrap shrink-0 transition">Optimal Entry</button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:flex items-center gap-2 text-xs">
+        <div class="flex sm:hidden items-center justify-between gap-1.5 px-2.5 min-h-[38px] rounded-lg subtle text-xs">
+          <div class="flex items-center gap-1.5">
+            <i data-lucide="bell" class="w-3.5 h-3.5 text-amber-500 shrink-0"></i>
+            <label for="alert-threshold-mobile" class="t3 text-[11px]">Ping</label>
+          </div>
+          <select id="alert-threshold-mobile" class="bg-transparent font-mono font-semibold t1 text-xs focus:outline-none cursor-pointer">
+            <option value="18">≥18%</option>
+            <option value="22" selected>≥22%</option>
+            <option value="25">≥25%</option>
+            <option value="30">≥30%</option>
+            <option value="35">≥35%</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="t3 hidden sm:inline">Sort</span>
+          <select id="sort-select" class="w-full sm:w-auto min-h-[38px] sm:min-h-0 px-2.5 py-1.5 rounded-lg subtle t1 text-xs font-medium focus:outline-none cursor-pointer">
+            <option value="wp">Comeback Rate (High → Low)</option>
+            <option value="viability">Viability Score (0–100)</option>
+            <option value="momentum">Momentum Delta (▲)</option>
+            <option value="deficit">Closest Deficit</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stock-Ticker Table Container -->
+    <div class="surface rounded-xl overflow-hidden shadow-sm">
+      <!-- Column Header (Desktop) -->
+      <div class="hidden md:grid grid-cols-12 gap-3 px-4 py-2.5 border-b divider subtle border-x-0 border-t-0 text-[11px] font-mono uppercase tracking-wider t3">
+        <div class="col-span-2">Clock / Situation</div>
+        <div class="col-span-2">Matchup</div>
+        <div class="col-span-3">Sustained Rate &amp; Viability</div>
+        <div class="col-span-2">Entry Timing</div>
+        <div class="col-span-3 text-right">Field Reports</div>
+      </div>
+
+      <!-- Ticker Rows -->
+      <div id="ticker-rows" class="divide-y divider"></div>
+    </div>
+
+    <!-- Compact Footer & Subtle Pre-Game Demo Controls -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 text-[11px] t3 px-1 pb-2">
+      <span class="leading-snug">Smoothed possession-neutral rate + 5-pillar viability · Locked windows auto-log to Weekly Audit.</span>
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-mono opacity-80">Pre-Game Demo:</span>
+        <button id="btn-sim-toggle" type="button" class="min-h-[36px] sm:min-h-0 px-3 sm:px-2 py-1.5 sm:py-1 rounded-lg sm:rounded subtle hover:border-slate-400 dark:hover:border-slate-600 t2 hover:t1 font-medium text-xs sm:text-[11px] flex items-center gap-1.5 transition" title="Toggle pre-game simulation">
+          <i id="sim-icon" data-lucide="play" class="w-3.5 h-3.5 sm:w-3 sm:h-3 text-emerald-500"></i>
+          <span id="sim-text">Auto Sim</span>
+        </button>
+        <button id="btn-step" type="button" class="min-h-[36px] sm:min-h-0 px-3 sm:px-2 py-1.5 sm:py-1 rounded-lg sm:rounded subtle hover:border-slate-400 dark:hover:border-slate-600 t2 hover:t1 font-mono text-xs sm:text-[11px] transition" title="Step 1 play">
+          Step +1
+        </button>
+        <span id="footer-meta" class="hidden sm:inline font-mono opacity-75">· 15m crowd decay</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- Minimal Game Sheet: Bottom Sheet on Mobile, Right Slide-Over on Desktop -->
+  <div id="drawer-backdrop" class="hidden fixed inset-0 z-40 bg-black/55 backdrop-blur-[1px]"></div>
+  <aside id="game-drawer" class="fixed inset-x-0 bottom-0 md:inset-x-auto md:top-0 md:right-0 md:bottom-0 z-50 w-full md:max-w-md max-h-[88dvh] md:max-h-none rounded-t-2xl md:rounded-none surface border-b-0 md:border-y-0 md:border-r-0 shadow-2xl flex flex-col transition-transform duration-200 drawer-closed">
+    <div class="md:hidden flex justify-center pt-2.5 pb-1 shrink-0">
+      <span class="w-10 h-1 rounded-full bg-slate-400/40 dark:bg-slate-600/70"></span>
+    </div>
+    <div class="px-4 sm:px-5 py-3 md:py-4 border-b divider flex items-center justify-between gap-2 shrink-0">
+      <div class="min-w-0">
+        <h2 id="drawer-title" class="font-bold text-base t1 truncate">Matchup</h2>
+        <p id="drawer-sub" class="text-xs font-mono t3 mt-0.5 truncate"></p>
+      </div>
+      <button id="btn-close-drawer" type="button" class="w-9 h-9 md:w-8 md:h-8 flex items-center justify-center rounded-lg subtle t2 hover:t1 active:scale-95 transition shrink-0" aria-label="Close">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <div id="drawer-body" class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-5 py-4 space-y-5 text-xs safe-pb" style="-webkit-overflow-scrolling: touch;"></div>
+  </aside>
+
+  <!-- Weekly Performance Audit Sheet (Bottom Sheet on Mobile, Right Slide-Over on Desktop) -->
+  <aside id="audit-drawer" class="fixed inset-x-0 bottom-0 md:inset-x-auto md:top-0 md:right-0 md:bottom-0 z-50 w-full md:max-w-lg max-h-[90dvh] md:max-h-none rounded-t-2xl md:rounded-none surface border-b-0 md:border-y-0 md:border-r-0 shadow-2xl flex flex-col transition-transform duration-200 drawer-closed">
+    <div class="md:hidden flex justify-center pt-2.5 pb-1 shrink-0">
+      <span class="w-10 h-1 rounded-full bg-slate-400/40 dark:bg-slate-600/70"></span>
+    </div>
+    <div class="px-4 sm:px-5 py-3 md:py-4 border-b divider flex items-center justify-between gap-2 shrink-0">
+      <div class="min-w-0">
+        <h2 class="font-bold text-base t1 truncate">Weekly Performance Audit</h2>
+        <p id="audit-sub" class="text-xs font-mono t3 mt-0.5 truncate">Auto-captured locked comeback windows · Brier &amp; calibration</p>
+      </div>
+      <button id="btn-close-audit" type="button" class="w-9 h-9 md:w-8 md:h-8 flex items-center justify-center rounded-lg subtle t2 hover:t1 active:scale-95 transition shrink-0" aria-label="Close Audit">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <div id="audit-body" class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-5 py-4 space-y-4 text-xs safe-pb" style="-webkit-overflow-scrolling: touch;"></div>
+  </aside>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed inset-x-4 sm:inset-x-auto sm:right-4 bottom-4 z-50 flex flex-col items-center sm:items-end space-y-2 pointer-events-none" style="bottom: max(1rem, env(safe-area-inset-bottom, 1rem));"></div>
+
+  <script>
+    // =========================================================================
+    // INTERNAL ENGINE — POLICY v3.0 (SUSTAINED RATE + 5-PILLAR VIABILITY + HYSTERESIS)
+    // =========================================================================
+    const TEAM_BLOWN_PCT = {
+      ATL: 23.6, DET: 22.8, LAC: 22.2, CLE: 21.8, CHI: 21.4, NYJ: 21.2, LVR: 20.9, LV: 20.9,
+      CAR: 20.8, JAX: 20.5, WAS: 20.4, ARI: 20.1, NYG: 19.8, CIN: 19.7, MIN: 19.5, MIA: 19.2,
+      IND: 18.8, TEN: 18.6, HOU: 18.4, DEN: 18.2, DAL: 17.9, TAM: 17.6, TB: 17.6, NOR: 17.3,
+      NO: 17.3, SEA: 17.1, BUF: 16.9, GNB: 16.4, GB: 16.4, LAR: 16.1, SFO: 15.8, SF: 15.8,
+      BAL: 15.6, PHI: 15.2, PIT: 14.9, KAN: 14.4, KC: 14.4, NWE: 14.1, NE: 14.1
+    };
+
+    const TEAM_2026_BLOWN4Q = {
+      CAR: 3, LVR: 3, ATL: 3, CIN: 2, NYJ: 2, CLE: 2, MIA: 2, JAX: 2,
+      KC: 0, KAN: 0, PHI: 0, BUF: 0, DET: 0, BAL: 1, LAC: 1, DEN: 1
+    };
+
+    const STICKY_PRIORS = {
+      KAN: { pbj: +6.2, wrMan: 71, twoHigh: 48, qbPress: 84 },
+      BUF: { pbj: +4.8, wrMan: 70, twoHigh: 52, qbPress: 88 },
+      BAL: { pbj: +7.4, wrMan: 69, twoHigh: 44, qbPress: 86 },
+      DET: { pbj: +5.1, wrMan: 74, twoHigh: 41, qbPress: 79 },
+      PHI: { pbj: +8.5, wrMan: 75, twoHigh: 51, qbPress: 81 },
+      CIN: { pbj: -2.4, wrMan: 76, twoHigh: 46, qbPress: 83 },
+      SFO: { pbj: +6.8, wrMan: 73, twoHigh: 43, qbPress: 78 },
+      LAR: { pbj: +4.2, wrMan: 74, twoHigh: 49, qbPress: 80 },
+      MIN: { pbj: -4.1, wrMan: 75, twoHigh: 54, qbPress: 74 },
+      GNB: { pbj: +5.6, wrMan: 70, twoHigh: 47, qbPress: 79 },
+      HOU: { pbj: +7.9, wrMan: 72, twoHigh: 45, qbPress: 77 },
+      DEN: { pbj: +6.4, wrMan: 67, twoHigh: 40, qbPress: 75 },
+      LAC: { pbj: +5.9, wrMan: 68, twoHigh: 53, qbPress: 82 },
+      PIT: { pbj: +8.2, wrMan: 66, twoHigh: 39, qbPress: 73 },
+      CAR: { pbj: -5.2, wrMan: 64, twoHigh: 45, qbPress: 67 },
+      LVR: { pbj: -1.2, wrMan: 66, twoHigh: 45, qbPress: 67 },
+      NYJ: { pbj: +5.4, wrMan: 70, twoHigh: 42, qbPress: 71 },
+      ATL: { pbj: -4.8, wrMan: 71, twoHigh: 49, qbPress: 72 },
+      TAM: { pbj: -3.2, wrMan: 73, twoHigh: 44, qbPress: 78 },
+      WAS: { pbj: +1.5, wrMan: 69, twoHigh: 42, qbPress: 80 }
+    };
+
+    const QB_CLUTCH_RATE = {
+      'Patrick Mahomes': 2.6, 'Josh Allen': 2.4, 'Lamar Jackson': 2.2, 'Joe Burrow': 2.1,
+      'Matthew Stafford': 2.3, 'Jalen Hurts': 2.0, 'Justin Herbert': 1.9, 'Bo Nix': 1.8,
+      'C.J. Stroud': 1.9, 'Jared Goff': 1.8, 'Baker Mayfield': 1.8, 'Jordan Love': 1.7,
+      'Jayden Daniels': 1.9, 'Brock Purdy': 1.7, 'Dak Prescott': 1.8, 'Aaron Rodgers': 2.0
+    };
+
+    const TEAM_STARTER_QB = {
+      KAN: 'Patrick Mahomes', BUF: 'Josh Allen', BAL: 'Lamar Jackson', CIN: 'Joe Burrow',
+      LAR: 'Matthew Stafford', PHI: 'Jalen Hurts', LAC: 'Justin Herbert', DEN: 'Bo Nix',
+      HOU: 'C.J. Stroud', DET: 'Jared Goff', TAM: 'Baker Mayfield', GNB: 'Jordan Love',
+      WAS: 'Jayden Daniels', SFO: 'Brock Purdy', DAL: 'Dak Prescott', NYJ: 'Aaron Rodgers',
+      PIT: 'Russell Wilson', MIN: 'Sam Darnold', CAR: 'Bryce Young', LVR: 'Aidan O\'Connell'
+    };
+
+    // Underdog Comeback Capacity (1-10): explosive quick-strike passing, obvious-pass O-line hold-up, 2-min tempo
+    const TEAM_COMEBACK_CAPACITY = {
+      BUF: { explosive: 9.4, passPro: 8.6, tempo: 9.2 },
+      KAN: { explosive: 8.6, passPro: 8.2, tempo: 9.6 },
+      BAL: { explosive: 9.2, passPro: 8.0, tempo: 8.1 },
+      CIN: { explosive: 9.3, passPro: 6.4, tempo: 8.9 },
+      DET: { explosive: 9.1, passPro: 9.0, tempo: 8.5 },
+      LAR: { explosive: 8.4, passPro: 7.5, tempo: 8.8 },
+      PHI: { explosive: 8.2, passPro: 8.9, tempo: 8.0 },
+      SFO: { explosive: 8.5, passPro: 7.3, tempo: 8.2 },
+      TAM: { explosive: 8.3, passPro: 7.8, tempo: 8.4 },
+      GNB: { explosive: 8.6, passPro: 8.1, tempo: 8.0 },
+      WAS: { explosive: 8.4, passPro: 7.2, tempo: 8.3 },
+      MIN: { explosive: 8.1, passPro: 7.4, tempo: 7.9 },
+      LAC: { explosive: 7.7, passPro: 7.6, tempo: 8.1 },
+      HOU: { explosive: 7.9, passPro: 6.2, tempo: 7.8 },
+      DEN: { explosive: 7.4, passPro: 8.3, tempo: 7.7 },
+      DAL: { explosive: 7.6, passPro: 6.9, tempo: 7.8 },
+      SEA: { explosive: 7.8, passPro: 6.3, tempo: 7.5 },
+      ARI: { explosive: 7.4, passPro: 7.2, tempo: 7.4 },
+      ATL: { explosive: 7.2, passPro: 7.6, tempo: 7.1 },
+      IND: { explosive: 7.1, passPro: 7.8, tempo: 6.9 },
+      MIA: { explosive: 7.8, passPro: 6.6, tempo: 7.6 },
+      CHI: { explosive: 7.2, passPro: 6.1, tempo: 7.3 },
+      JAX: { explosive: 6.9, passPro: 6.7, tempo: 7.0 },
+      PIT: { explosive: 6.5, passPro: 6.8, tempo: 7.2 },
+      CAR: { explosive: 6.1, passPro: 6.9, tempo: 6.6 },
+      NYJ: { explosive: 6.4, passPro: 6.3, tempo: 6.8 },
+      NOR: { explosive: 6.3, passPro: 6.2, tempo: 6.5 },
+      NWE: { explosive: 6.0, passPro: 5.8, tempo: 6.4 },
+      LVR: { explosive: 5.8, passPro: 6.0, tempo: 6.1 },
+      CLE: { explosive: 5.6, passPro: 5.9, tempo: 6.0 },
+      TEN: { explosive: 5.7, passPro: 5.6, tempo: 5.9 },
+      NYG: { explosive: 5.5, passPro: 5.8, tempo: 6.0 }
+    };
+
+    const FIELD_TAGS = [
+      { id: 'prevent',        label: 'Soft Prevent Shell', short: 'Prevent Shell', dir: 'pos', desc: 'Leading defense playing deep cushion' },
+      { id: 'rush_gassed',    label: 'Pass Rush Gassed',   short: 'Rush Gassed',   dir: 'pos', desc: 'Front four fatigued; clean pockets' },
+      { id: 'db_limping',     label: 'DB Limping',         short: 'DB Limping',    dir: 'pos', desc: 'Key defender hobbled before report' },
+      { id: 'tempo_surge',    label: 'No-Huddle Tempo',    short: 'No-Huddle',     dir: 'pos', desc: 'Trailing offense speeding up snaps' },
+      { id: 'oline_collapse', label: 'O-Line Collapsing',  short: 'O-Line Hurt',   dir: 'neg', desc: 'Free rushers overwhelming protection' },
+      { id: 'qb_rattled',     label: 'QB Rattled',         short: 'QB Rattled',    dir: 'neg', desc: 'High throws / bailing from pockets' },
+      { id: 'weather_spike',  label: 'Wind / Weather',     short: 'Wind / Rain',   dir: 'neg', desc: 'Gusts or heavy rain hurting passing' },
+      { id: 'run_drain',      label: 'Run Clock Drain',    short: 'Run Drain',     dir: 'neg', desc: 'Leading team dominating run downs' }
+    ];
+
+    const FIELD_TTL_MS = 15 * 60 * 1000;
+    const SUMMARY_TTL_MS = 60 * 1000;
+
+    function createInitialSlate() {
+      return [
+        {
+          id: 'sim-lvr-den', away: 'LVR', home: 'DEN', awayScore: 20, homeScore: 10,
+          qtr: 4, clockSec: 690, possession: 'away', yardline100: 68, down: 2, ydstogo: 8,
+          awayTO: 2, homeTO: 3, pregameSpreadAway: +5.5, trailQB: 'Bo Nix',
+          trailPassEpa: 0.16, turnoverLuckDiff: -2,
+          boxStats: { trailYpp: 6.2, leadYpp: 5.1, trailThirdPct: 50, leadThirdPct: 33, trailRzPct: 33, trailTurnovers: 2, leadTurnovers: 0, espnTrailWpPct: 21.4, liveVerified: false },
+          lastPlay: 'LVR rush for 2 yds — DEN defense forcing 3rd & 8 near midfield.',
+          finished: false
+        },
+        {
+          id: 'sim-bal-car', away: 'BAL', home: 'CAR', awayScore: 13, homeScore: 23,
+          qtr: 3, clockSec: 165, possession: 'home', yardline100: 74, down: 1, ydstogo: 10,
+          awayTO: 3, homeTO: 2, pregameSpreadAway: -7.0, trailQB: 'Lamar Jackson',
+          trailPassEpa: 0.21, turnoverLuckDiff: -2,
+          boxStats: { trailYpp: 6.8, leadYpp: 4.9, trailThirdPct: 55, leadThirdPct: 38, trailRzPct: 25, trailTurnovers: 2, leadTurnovers: 0, espnTrailWpPct: 29.0, liveVerified: false },
+          lastPlay: 'CAR takes over at own 26 after BAL red-zone fumble.',
+          finished: false
+        },
+        {
+          id: 'sim-cin-lac', away: 'CIN', home: 'LAC', awayScore: 17, homeScore: 24,
+          qtr: 4, clockSec: 510, possession: 'away', yardline100: 55, down: 1, ydstogo: 10,
+          awayTO: 2, homeTO: 2, pregameSpreadAway: +1.5, trailQB: 'Joe Burrow',
+          trailPassEpa: 0.19, turnoverLuckDiff: -1,
+          boxStats: { trailYpp: 6.4, leadYpp: 5.7, trailThirdPct: 46, leadThirdPct: 42, trailRzPct: 50, trailTurnovers: 1, leadTurnovers: 0, espnTrailWpPct: 24.5, liveVerified: false },
+          lastPlay: 'J. Burrow 18-yd strike to J. Chase across midfield (1st & 10).',
+          finished: false
+        },
+        {
+          id: 'sim-nyj-mia', away: 'NYJ', home: 'MIA', awayScore: 14, homeScore: 24,
+          qtr: 4, clockSec: 615, possession: 'away', yardline100: 62, down: 2, ydstogo: 6,
+          awayTO: 2, homeTO: 3, pregameSpreadAway: +3.5, trailQB: 'Aaron Rodgers',
+          trailPassEpa: 0.06, turnoverLuckDiff: -1,
+          boxStats: { trailYpp: 4.6, leadYpp: 5.9, trailThirdPct: 27, leadThirdPct: 50, trailRzPct: 50, trailTurnovers: 1, leadTurnovers: 1, espnTrailWpPct: 14.2, liveVerified: false },
+          lastPlay: 'A. Rodgers 4-yd checkdown to B. Hall, tackled inbounds.',
+          finished: false
+        },
+        {
+          id: 'sim-kan-buf', away: 'KAN', home: 'BUF', awayScore: 16, homeScore: 23,
+          qtr: 3, clockSec: 420, possession: 'home', yardline100: 65, down: 3, ydstogo: 7,
+          awayTO: 3, homeTO: 3, pregameSpreadAway: +2.0, trailQB: 'Patrick Mahomes',
+          trailPassEpa: 0.14, turnoverLuckDiff: -1,
+          boxStats: { trailYpp: 6.1, leadYpp: 5.8, trailThirdPct: 45, leadThirdPct: 44, trailRzPct: 33, trailTurnovers: 1, leadTurnovers: 0, espnTrailWpPct: 28.2, liveVerified: false },
+          lastPlay: 'BUF incomplete pass on 2nd down; 3rd & 7 upcoming.',
+          finished: false
+        },
+        {
+          id: 'sim-phi-det', away: 'PHI', home: 'DET', awayScore: 10, homeScore: 27,
+          qtr: 4, clockSec: 390, possession: 'away', yardline100: 75, down: 1, ydstogo: 10,
+          awayTO: 2, homeTO: 3, pregameSpreadAway: +3.0, trailQB: 'Jalen Hurts',
+          trailPassEpa: -0.04, turnoverLuckDiff: -2,
+          boxStats: { trailYpp: 4.1, leadYpp: 6.7, trailThirdPct: 25, leadThirdPct: 60, trailRzPct: 33, trailTurnovers: 2, leadTurnovers: 0, espnTrailWpPct: 4.1, liveVerified: false },
+          lastPlay: 'DET field goal extends lead to 17 points.',
+          finished: false
+        }
+      ];
+    }
+
+    const state = {
+      theme: 'dark',
+      feedMode: 'sim',
+      currentWeekLabel: 'Demo',
+      liveWatchActive: false,
+      liveFetchState: 'idle',
+      liveErrorMsg: '',
+      liveLatencyMs: null,
+      watchCountdown: 30,
+      watchPollTimer: null,
+      watchTickTimer: null,
+      lastStateSigMap: {},
+      summaryCache: {},       // { [gameId]: { fetchedAt, data } }
+      smoothedWpMap: {},      // { [gameId]: number } exponential smoothing for sustained rate
+      windowState: {},        // { [gameId]: { status: 'IDLE'|'BUILDING'|'LOCKED', streak: 0, lockedAt: null } }
+      simRunning: false,
+      simTimer: null,
+      filter: 'all',
+      sort: 'wp',
+      alertThreshold: 22,
+      soundEnabled: true,
+      inspectedGameId: null,
+      auditOpen: false,
+      auditWeekFilter: 'ALL',
+      auditSourceFilter: 'live', // 'live' | 'all'
+      topAlertGameId: null,
+      alertedKeys: {},
+      prevWpMap: {},
+      wpHistoryMap: {},
+      games: createInitialSlate(),
+      fieldReports: {},
+      personalLog: [],
+      auditLedger: []
+    };
+
+    function seedFieldReports() {
+      const now = Date.now();
+      state.fieldReports = {
+        'sim-lvr-den': {
+          prevent: { confirms: 29, denies: 2, consecDenies: 0, updatedAt: now - 120000 },
+          rush_gassed: { confirms: 15, denies: 1, consecDenies: 0, updatedAt: now - 180000 }
+        },
+        'sim-bal-car': {
+          tempo_surge: { confirms: 21, denies: 1, consecDenies: 0, updatedAt: now - 90000 }
+        },
+        'sim-cin-lac': {
+          oline_collapse: { confirms: 18, denies: 2, consecDenies: 0, updatedAt: now - 60000 }
+        },
+        'sim-kan-buf': {
+          db_limping: { confirms: 12, denies: 0, consecDenies: 0, updatedAt: now - 150000 }
+        }
+      };
+    }
+
+    function normalizeAbbr(abbr) {
+      const map = { KC: 'KAN', LV: 'LVR', SF: 'SFO', GB: 'GNB', TB: 'TAM', NO: 'NOR', NE: 'NWE', WSH: 'WAS' };
+      return map[abbr] || abbr;
+    }
+
+    function formatClock(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}:${r < 10 ? '0' : ''}${r}`;
+    }
+
+    function formatSituation(g) {
+      if (g.gameState === 'pre') return g.kickoffLabel || 'Scheduled';
+      if (g.finished || g.gameState === 'post') return 'Completed';
+      if (g.isHalftime) return 'Halftime Break';
+      if (g.isEndPeriod) return `End of Q${g.qtr}`;
+      if (g.situationText) return g.situationText;
+      const ord = g.down === 1 ? '1st' : g.down === 2 ? '2nd' : g.down === 3 ? '3rd' : '4th';
+      const spot = g.yardline100 === 50 ? 'Midfield' : g.yardline100 < 50 ? `Opp ${g.yardline100}` : `Own ${100 - g.yardline100}`;
+      return `${ord} & ${g.ydstogo} · ${spot}`;
+    }
+
+    function parseEspnSpread(oddsDetails, awayAbbr, homeAbbr) {
+      if (!oddsDetails || typeof oddsDetails !== 'string') return 0;
+      if (oddsDetails.toUpperCase() === 'EVEN') return 0;
+      const parts = oddsDetails.trim().split(/\s+/);
+      if (parts.length < 2) return 0;
+      const favAbbr = normalizeAbbr(parts[0].toUpperCase());
+      const val = parseFloat(parts[1]);
+      if (isNaN(val)) return 0;
+      if (favAbbr === awayAbbr) return val;
+      if (favAbbr === homeAbbr) return -val;
+      return 0;
+    }
+
+    function parseRatioPct(str) {
+      if (!str || typeof str !== 'string') return null;
+      const m = str.match(/(\d+)\s*[-/]\s*(\d+)/);
+      if (!m) return null;
+      const num = parseInt(m[1], 10), den = parseInt(m[2], 10);
+      if (!den) return null;
+      return Math.round((num / den) * 100);
+    }
+
+    function extractTeamStat(statsArr, names) {
+      if (!Array.isArray(statsArr)) return null;
+      const found = statsArr.find(s => names.includes(s.name));
+      return found ? found.displayValue : null;
+    }
+
+    function parseEspnSummaryPayload(summaryData, awayAbbr, homeAbbr, awayScore, homeScore) {
+      const out = { liveVerified: true };
+      const teams = (summaryData && summaryData.boxscore && summaryData.boxscore.teams) || [];
+      const awayTrailing = awayScore <= homeScore;
+
+      let awayStats = null, homeStats = null;
+      teams.forEach(t => {
+        const abbr = normalizeAbbr(((t.team && t.team.abbreviation) || '').toUpperCase());
+        if (abbr === awayAbbr) awayStats = t.statistics || [];
+        else if (abbr === homeAbbr) homeStats = t.statistics || [];
+      });
+
+      const trailStats = awayTrailing ? awayStats : homeStats;
+      const leadStats = awayTrailing ? homeStats : awayStats;
+
+      if (trailStats && leadStats) {
+        const tYpp = parseFloat(extractTeamStat(trailStats, ['yardsPerPlay', 'yardsPerPass']));
+        const lYpp = parseFloat(extractTeamStat(leadStats, ['yardsPerPlay', 'yardsPerPass']));
+        if (!isNaN(tYpp)) out.trailYpp = tYpp;
+        if (!isNaN(lYpp)) out.leadYpp = lYpp;
+
+        const tTo = parseInt(extractTeamStat(trailStats, ['turnovers']), 10);
+        const lTo = parseInt(extractTeamStat(leadStats, ['turnovers']), 10);
+        if (!isNaN(tTo)) out.trailTurnovers = tTo;
+        if (!isNaN(lTo)) out.leadTurnovers = lTo;
+
+        const t3 = parseRatioPct(extractTeamStat(trailStats, ['thirdDownEff']));
+        const l3 = parseRatioPct(extractTeamStat(leadStats, ['thirdDownEff']));
+        if (t3 !== null) out.trailThirdPct = t3;
+        if (l3 !== null) out.leadThirdPct = l3;
+
+        const tRz = parseRatioPct(extractTeamStat(trailStats, ['redZoneAttempts']));
+        if (tRz !== null) out.trailRzPct = tRz;
+
+        const tSackStr = extractTeamStat(trailStats, ['sacksYardsLost']);
+        if (tSackStr) {
+          const sm = String(tSackStr).match(/^(\d+)/);
+          if (sm) out.trailSacksAllowed = parseInt(sm[1], 10);
+        }
+      }
+
+      const wpArr = (summaryData && summaryData.winprobability) || [];
+      if (wpArr.length) {
+        const latest = wpArr[wpArr.length - 1];
+        if (latest && typeof latest.homeWinPercentage === 'number') {
+          const homeWp = latest.homeWinPercentage * 100;
+          out.espnTrailWpPct = Number((awayTrailing ? (100 - homeWp) : homeWp).toFixed(1));
+        }
+      }
+      return out;
+    }
+
+    function mapEspnEventToGame(ev) {
+      const comp = (ev.competitions && ev.competitions[0]) || {};
+      const competitors = comp.competitors || [];
+      const home = competitors.find(c => c.homeAway === 'home') || { team: { abbreviation: 'HOM' }, score: '0' };
+      const away = competitors.find(c => c.homeAway === 'away') || { team: { abbreviation: 'AWY' }, score: '0' };
+      const awayAbbr = normalizeAbbr((away.team && away.team.abbreviation) || 'AWY');
+      const homeAbbr = normalizeAbbr((home.team && home.team.abbreviation) || 'HOM');
+      const awayScore = parseInt(away.score || '0', 10) || 0;
+      const homeScore = parseInt(home.score || '0', 10) || 0;
+      const trailAbbr = awayScore <= homeScore ? awayAbbr : homeAbbr;
+
+      const st = (ev.status && ev.status.type) || {};
+      const gameState = st.state || 'pre';
+      const statusName = st.name || '';
+      const isHalftime = statusName === 'STATUS_HALFTIME';
+      const isEndPeriod = statusName === 'STATUS_END_PERIOD';
+      const isOT = (ev.status && ev.status.period >= 5);
+      const qtr = Math.min(4, Math.max(1, (ev.status && ev.status.period) || 1));
+
+      const clockStr = (ev.status && ev.status.displayClock) || '15:00';
+      const cParts = clockStr.split(':');
+      const clockSec = cParts.length === 2
+        ? (parseInt(cParts[0], 10) || 0) * 60 + (parseInt(cParts[1], 10) || 0)
+        : Math.round(parseFloat(clockStr) || 0);
+
+      const sit = comp.situation || {};
+      const oddsObj = (comp.odds && comp.odds[0]) || {};
+      const pregameSpreadAway = parseEspnSpread(oddsObj.details, awayAbbr, homeAbbr);
+
+      let kickoffLabel = st.shortDetail || 'Scheduled';
+      if (gameState === 'pre' && ev.date) {
+        try {
+          const dt = new Date(ev.date);
+          kickoffLabel = dt.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+        } catch (e) {}
+      }
+
+      const id = 'espn-' + ev.id;
+      const cachedSummary = state.summaryCache[id] && state.summaryCache[id].data;
+      const boxStats = cachedSummary ? parseEspnSummaryPayload(cachedSummary, awayAbbr, homeAbbr, awayScore, homeScore) : null;
+
+      // Derive live proxy for passing efficiency & turnover luck from ESPN box score if available
+      let trailPassEpa = 0.05;
+      let turnoverLuckDiff = 0;
+      if (boxStats) {
+        if (typeof boxStats.trailYpp === 'number' && typeof boxStats.leadYpp === 'number') {
+          trailPassEpa = Math.max(-0.25, Math.min(0.30, (boxStats.trailYpp - boxStats.leadYpp) * 0.09 + 0.04));
+        }
+        if (typeof boxStats.trailTurnovers === 'number' && typeof boxStats.leadTurnovers === 'number') {
+          turnoverLuckDiff = boxStats.leadTurnovers - boxStats.trailTurnovers; // negative = trailing team lost more TOs
+        }
+      }
+
+      return {
+        id,
+        espnId: String(ev.id || ''),
+        gameState,
+        isHalftime,
+        isEndPeriod,
+        isOT,
+        kickoffLabel,
+        away: awayAbbr,
+        home: homeAbbr,
+        awayScore,
+        homeScore,
+        qtr,
+        clockSec,
+        possession: sit.possession === home.id ? 'home' : (sit.possession === away.id ? 'away' : 'away'),
+        yardline100: typeof sit.yardLine === 'number' ? sit.yardLine : 50,
+        down: sit.down || 1,
+        ydstogo: sit.distance || 10,
+        situationText: sit.shortDownDistanceText ? (sit.possessionText ? `${sit.shortDownDistanceText} · ${sit.possessionText}` : sit.shortDownDistanceText) : '',
+        awayTO: typeof sit.awayTimeouts === 'number' ? sit.awayTimeouts : 3,
+        homeTO: typeof sit.homeTimeouts === 'number' ? sit.homeTimeouts : 3,
+        pregameSpreadAway,
+        trailQB: TEAM_STARTER_QB[trailAbbr] || 'Starter QB',
+        trailPassEpa,
+        turnoverLuckDiff,
+        boxStats,
+        lastPlay: (sit.lastPlay && sit.lastPlay.text) || (gameState === 'pre' ? `Scheduled kickoff: ${kickoffLabel}` : gameState === 'post' ? 'Final score recorded from ESPN.' : 'Live play-by-play active.'),
+        finished: gameState === 'post'
+      };
+    }
+
+    async function enrichLiveSummaries(games) {
+      const now = Date.now();
+      const targets = games.filter(g => {
+        if (g.gameState !== 'in' || !g.espnId) return false;
+        const diff = Math.abs(g.awayScore - g.homeScore);
+        if (g.qtr < 2 || diff > 21) return false;
+        const cached = state.summaryCache[g.id];
+        return !cached || (now - cached.fetchedAt) > SUMMARY_TTL_MS;
+      }).slice(0, 6);
+
+      if (!targets.length) return false;
+      let updated = false;
+      await Promise.all(targets.map(async g => {
+        try {
+          const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=${encodeURIComponent(g.espnId)}`, { cache: 'no-store' });
+          if (!res.ok) return;
+          const data = await res.json();
+          state.summaryCache[g.id] = { fetchedAt: Date.now(), data };
+          const parsed = parseEspnSummaryPayload(data, g.away, g.home, g.awayScore, g.homeScore);
+          g.boxStats = parsed;
+          if (typeof parsed.trailYpp === 'number' && typeof parsed.leadYpp === 'number') {
+            g.trailPassEpa = Math.max(-0.25, Math.min(0.30, (parsed.trailYpp - parsed.leadYpp) * 0.09 + 0.04));
+          }
+          if (typeof parsed.trailTurnovers === 'number' && typeof parsed.leadTurnovers === 'number') {
+            g.turnoverLuckDiff = parsed.leadTurnovers - parsed.trailTurnovers;
+          }
+          updated = true;
+        } catch (e) {}
+      }));
+      return updated;
+    }
+
+    function getViabilityGrade(score) {
+      if (score >= 82) return { grade: 'A', cls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30' };
+      if (score >= 70) return { grade: 'B+', cls: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border-emerald-500/25' };
+      if (score >= 58) return { grade: 'B', cls: 'bg-blue-500/12 text-blue-700 dark:text-blue-400 border-blue-500/25' };
+      if (score >= 45) return { grade: 'C', cls: 'bg-amber-500/12 text-amber-700 dark:text-amber-400 border-amber-500/25' };
+      return { grade: 'D', cls: 'subtle t3' };
+    }
+
+    // Core Policy v3.0 Evaluation: Possession-Neutral Smoothed Rate + 5-Pillar Viability + Hysteresis Window
+    function evaluateGame(g, commitSmoothing = false) {
+      if (g.gameState === 'pre') {
+        const preSpread = g.pregameSpreadAway || 0;
+        const dogSide = preSpread > 0 ? 'away' : 'home';
+        const dogTeam = dogSide === 'away' ? g.away : g.home;
+        const favTeam = dogSide === 'away' ? g.home : g.away;
+        return {
+          trailSide: dogSide, leadSide: dogSide === 'away' ? 'home' : 'away',
+          trailTeam: dogTeam, leadTeam: favTeam, deficit: 0, tied: true, hasPoss: false,
+          wp: 0.5, wpPct: 0, rawWpPct: 0, deltaPct: 0,
+          viabilityScore: 0, viabilityGrade: getViabilityGrade(0), pillars: [],
+          windowStatus: 'IDLE', windowStreak: 0, espnEdgePct: null,
+          timing: { label: 'PREGAME', optimal: false, cls: 'subtle t3', note: `Scheduled for ${g.kickoffLabel || 'Sunday'}.` },
+          reports: getActiveReports(g.id), cautions: [],
+          drivers: [`Scheduled kickoff: ${g.kickoffLabel || 'Upcoming'}`],
+          isAlerting: false, isPregame: true
+        };
+      }
+
+      const awayTrailing = g.awayScore < g.homeScore;
+      const tied = g.awayScore === g.homeScore;
+      const trailSide = awayTrailing ? 'away' : 'home';
+      const leadSide = awayTrailing ? 'home' : 'away';
+      const deficit = Math.abs(g.homeScore - g.awayScore);
+      const trailTeam = awayTrailing ? g.away : g.home;
+      const leadTeam = awayTrailing ? g.home : g.away;
+      const hasPoss = g.possession === trailSide;
+      const pregameSpreadTrail = awayTrailing ? g.pregameSpreadAway : -g.pregameSpreadAway;
+      const trailTO = awayTrailing ? g.awayTO : g.homeTO;
+
+      const secRem = Math.max(1, (4 - g.qtr) * 900 + g.clockSec);
+      const elapsed = (3600 - secRem) / 3600;
+      const timeRemFrac = Math.max(0.025, secRem / 3600);
+      const sigmaRem = 13.45 * Math.sqrt(timeRemFrac);
+
+      const effDeficit = tied ? 0 : deficit;
+      const posEP = hasPoss
+        ? Math.max(-0.8, (((100 - g.yardline100) / 100) * 5.4 - 0.4) - ((g.down - 1) * 0.55 + Math.max(0, g.ydstogo - 7) * 0.07)) + trailTO * 0.35
+        : -1.8 + trailTO * 0.25;
+
+      const spreadPtsRem = (-pregameSpreadTrail) * Math.pow(timeRemFrac, 0.75);
+      const rawBaseLogit = 1.65 * (((-effDeficit + posEP) / sigmaRem) + 0.92 * (spreadPtsRem / sigmaRem));
+      // Possession-neutral baseline removes 5+ pt snap-to-snap whiplash
+      const neutralBaseLogit = 1.65 * (((-effDeficit + (trailTO - 1.5) * 0.25) / sigmaRem) + 0.92 * (spreadPtsRem / sigmaRem));
+
+      const rawBlown = TEAM_BLOWN_PCT[leadTeam] ?? 17.6;
+      const b4q = TEAM_2026_BLOWN4Q[leadTeam];
+      const regAdj = b4q === 0 ? -2.2 : b4q >= 3 ? +2.5 : b4q === 2 ? +1.0 : 0;
+      const blownShift = 0.48 * ((rawBlown + regAdj - 17.6) / 10) * (0.4 + 0.6 * elapsed);
+
+      const qbRate = QB_CLUTCH_RATE[g.trailQB] ?? 1.55;
+      const qbShift = 0.36 * ((qbRate - 1.55) / 1.5) * (0.35 + 0.65 * elapsed);
+
+      const passEpa = g.trailPassEpa ?? 0.05;
+      const toDiff = g.turnoverLuckDiff ?? 0;
+      const epaShift = 0.95 * passEpa * (0.5 + 0.5 * timeRemFrac);
+      const toShift = 0.16 * Math.max(0, -toDiff) * (0.4 + 0.6 * timeRemFrac);
+
+      const inWindow = (g.qtr === 3) || (g.qtr === 4 && g.clockSec >= 240);
+      const inDeficit = deficit >= 4 && deficit <= 14;
+      const sweetShift = (inWindow && deficit >= 7 && deficit <= 14 && passEpa >= 0.10 && toDiff <= -1) ? 0.078 : 0;
+      const favShift = (pregameSpreadTrail < 0 && secRem >= 240) ? 0.05 : 0;
+
+      const leadPrior = STICKY_PRIORS[leadTeam] || { pbj: 0, wrMan: 69, twoHigh: 45, qbPress: 74 };
+      const trailPrior = STICKY_PRIORS[trailTeam] || { pbj: 0, wrMan: 69, twoHigh: 45, qbPress: 74 };
+      const stickyShift = 0.14 * (-(leadPrior.pbj / 10) * 0.55 + ((trailPrior.wrMan - 69) / 10) * 0.45 + ((trailPrior.qbPress - 75) / 15) * 0.35);
+
+      // Underdog Comeback Capacity shift (quick-strike passing + obvious-pass protection + 2-min tempo)
+      const cap = TEAM_COMEBACK_CAPACITY[trailTeam] || { explosive: 6.8, passPro: 6.8, tempo: 6.8 };
+      const capIndex = (cap.explosive * 0.45 + cap.passPro * 0.30 + cap.tempo * 0.25); // ~5.5 to 9.3, avg ~7.2
+      const liveSackPen = (g.boxStats && typeof g.boxStats.trailSacksAllowed === 'number' && g.boxStats.trailSacksAllowed >= 4) ? -0.10 : 0;
+      const capacityShift = (0.28 * ((capIndex - 7.2) / 1.5) + liveSackPen) * (0.45 + 0.55 * elapsed);
+
+      const sharedShift = blownShift + qbShift + epaShift + toShift + sweetShift + favShift + stickyShift + capacityShift;
+      const rawWp = g.finished ? (tied ? 0.5 : 0) : Math.min(0.92, Math.max(0.01, 1 / (1 + Math.exp(-(rawBaseLogit + sharedShift)))));
+      const neutralWp = g.finished ? (tied ? 0.5 : 0) : Math.min(0.92, Math.max(0.01, 1 / (1 + Math.exp(-(neutralBaseLogit + sharedShift)))));
+
+      // 70% possession-neutral + 30% live snap state, then smoothed across polls
+      const targetWpPct = g.finished ? (tied ? 50 : 0) : ((0.70 * neutralWp + 0.30 * rawWp) * 100);
+      const prevSmooth = state.smoothedWpMap[g.id];
+      const wpPct = (typeof prevSmooth === 'number' && !g.finished)
+        ? (0.65 * targetWpPct + 0.35 * prevSmooth)
+        : targetWpPct;
+      if (commitSmoothing) state.smoothedWpMap[g.id] = wpPct;
+
+      // 5-Pillar Comprehensive Comeback Viability Score (0–100)
+      const bs = g.boxStats || {};
+      const sackPenaltyPts = (typeof bs.trailSacksAllowed === 'number' && bs.trailSacksAllowed >= 4) ? 4 : (typeof bs.trailSacksAllowed === 'number' && bs.trailSacksAllowed >= 3 ? 2 : 0);
+      const p1Capacity = Math.round(Math.max(4, Math.min(25, ((capIndex - 4.5) / 5.0) * 22 + ((qbRate - 1.55) * 2.5) - sackPenaltyPts)));
+      const capLabel = p1Capacity >= 19 ? 'High quick-strike ceiling' : p1Capacity >= 13 ? 'Moderate comeback firepower' : 'Low quick-strike ceiling';
+
+      const yppDiff = (typeof bs.trailYpp === 'number' && typeof bs.leadYpp === 'number') ? (bs.trailYpp - bs.leadYpp) : (passEpa * 4.5);
+      const thirdDiff = (typeof bs.trailThirdPct === 'number' && typeof bs.leadThirdPct === 'number') ? (bs.trailThirdPct - bs.leadThirdPct) : 0;
+      const p2Eff = Math.round(Math.max(2, Math.min(20, 10 + yppDiff * 4.4 + thirdDiff * 0.12)));
+
+      const rzStallBonus = (typeof bs.trailRzPct === 'number' && bs.trailRzPct <= 40) ? 4 : 0;
+      const p3Luck = Math.round(Math.max(4, Math.min(20, 8 + Math.max(0, -toDiff) * 4.5 + rzStallBonus)));
+
+      const p4Fragility = Math.round(Math.max(3, Math.min(20, 10 + (rawBlown + regAdj - 17.6) * 1.1 + (-pregameSpreadTrail) * 0.55)));
+
+      let p5Runway = 8;
+      if (g.finished || deficit >= 15) p5Runway = 2;
+      else if (g.qtr === 4 && g.clockSec < 240) p5Runway = 4;
+      else if (inWindow && deficit >= 4 && deficit <= 10) p5Runway = 15;
+      else if (inWindow && deficit <= 14) p5Runway = 12;
+      else if (g.qtr <= 2) p5Runway = 11;
+
+      const reports = getActiveReports(g.id);
+      const cautions = reports.filter(r => r.dir === 'neg');
+      const boosts = reports.filter(r => r.dir === 'pos');
+      const crowdMod = Math.max(-8, Math.min(6, boosts.length * 2.5 - cautions.length * 4));
+
+      const viabilityScore = g.finished ? 0 : Math.max(10, Math.min(98, Math.round(p1Capacity + p2Eff + p3Luck + p4Fragility + p5Runway + crowdMod)));
+      const viabilityGrade = getViabilityGrade(viabilityScore);
+
+      const pillars = [
+        { name: 'Underdog Comeback Capacity', score: p1Capacity, max: 25, detail: `${trailTeam}: ${capLabel} (Expl ${cap.explosive.toFixed(1)} · PassPro ${cap.passPro.toFixed(1)} · Tempo ${cap.tempo.toFixed(1)})${typeof bs.trailSacksAllowed === 'number' ? ` · ${bs.trailSacksAllowed} sacks allowed` : ''}` },
+        { name: 'Live Box-Score Efficiency', score: p2Eff, max: 20, detail: typeof bs.trailYpp === 'number' ? `${trailTeam} ${bs.trailYpp.toFixed(1)} vs ${leadTeam} ${bs.leadYpp.toFixed(1)} yds/play` : `Pass efficiency proxy (${passEpa >= 0 ? '+' : ''}${passEpa.toFixed(2)})` },
+        { name: 'Turnover & RZ Luck', score: p3Luck, max: 20, detail: toDiff < 0 ? `${trailTeam} trailing TO margin (${toDiff}) — regression upside` : 'Clean turnover split so far' },
+        { name: 'Leader Fragility & Talent', score: p4Fragility, max: 20, detail: `${leadTeam} ${rawBlown.toFixed(1)}% blown-lead rate · ${trailTeam} ${pregameSpreadTrail < 0 ? 'fav -' : 'dog +'}${Math.abs(pregameSpreadTrail).toFixed(1)}` },
+        { name: 'Clock & Deficit Runway', score: p5Runway, max: 15, detail: inWindow && inDeficit ? `Prime Q${g.qtr} window (${deficit}-pt gap)` : deficit >= 15 ? 'Blowout trap (15+ pts)' : g.qtr === 4 && g.clockSec < 240 ? 'Sub-4:00 clock cliff' : 'Early / low-leverage window' }
+      ];
+
+      const espnEdgePct = typeof bs.espnTrailWpPct === 'number' ? Number((wpPct - bs.espnTrailWpPct).toFixed(1)) : null;
+
+      // Hysteresis-locked Comeback Window (kills 1-play flickering)
+      const ws = state.windowState[g.id] || { status: 'IDLE', streak: 0, lockedAt: null };
+      const qualifiesEntry = !g.finished && !tied && inWindow && inDeficit && wpPct >= state.alertThreshold && viabilityScore >= 55;
+      const staysLocked = !g.finished && !tied && inWindow && deficit <= 15 && wpPct >= (state.alertThreshold - 4) && viabilityScore >= 48;
+      let nextStatus = ws.status;
+      let nextStreak = ws.streak;
+
+      if (ws.status === 'LOCKED') {
+        if (!staysLocked) {
+          nextStatus = 'IDLE';
+          nextStreak = 0;
+        }
+      } else if (qualifiesEntry) {
+        nextStreak = ws.streak + 1;
+        // Require 2 consecutive qualifying updates in Live Watch (or >= threshold+4 on strong spots in Demo)
+        const reqStreak = state.liveWatchActive ? 2 : (wpPct >= state.alertThreshold + 3 ? 1 : 2);
+        nextStatus = nextStreak >= reqStreak ? 'LOCKED' : 'BUILDING';
+      } else {
+        nextStatus = 'IDLE';
+        nextStreak = 0;
+      }
+
+      if (commitSmoothing) {
+        state.windowState[g.id] = {
+          status: nextStatus,
+          streak: nextStreak,
+          lockedAt: nextStatus === 'LOCKED' ? (ws.lockedAt || Date.now()) : null
+        };
+      }
+
+      const prevWp = state.prevWpMap[g.id];
+      const deltaPct = typeof prevWp === 'number' ? (wpPct - prevWp) : 0;
+
+      let timing = { label: 'WAIT · POSS INFLATION', optimal: false, cls: 'bg-amber-500/12 text-amber-700 dark:text-amber-400 border-amber-500/30', note: 'Trailing team holds the ball (live odds slightly inflated). Prefer a commercial break or change of possession.' };
+      if (g.finished) {
+        timing = { label: 'FINAL', optimal: false, cls: 'subtle t3', note: 'Game has concluded.' };
+      } else if (g.isHalftime) {
+        timing = { label: 'OPTIMAL · HALFTIME', optimal: true, cls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30', note: 'Halftime break eliminates live TV streaming lag.' };
+      } else if (g.isEndPeriod || (g.qtr === 4 && g.clockSec <= 130 && g.clockSec >= 105) || g.clockSec <= 5 || g.clockSec >= 895) {
+        timing = { label: 'OPTIMAL · BREAK', optimal: true, cls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30', note: 'Clock stoppage neutralizes TV streaming lag.' };
+      } else if (!tied && !hasPoss) {
+        timing = { label: 'OPTIMAL · DOG ON DEF', optimal: true, cls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30', note: 'Leading team holds the ball — live sportsbook prices typically offer the best underdog value here.' };
+      } else if (g.down === 1 && g.ydstogo === 10 && g.yardline100 >= 65) {
+        timing = { label: 'OPTIMAL · POSS CHG', optimal: true, cls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30', note: 'Drive transition reduces live repricing lag.' };
+      }
+
+      const drivers = [];
+      if (p1Capacity >= 19) drivers.push(`${trailTeam} has high quick-strike comeback capacity (Explosive ${cap.explosive.toFixed(1)}/10, 2-min tempo ${cap.tempo.toFixed(1)}/10)`);
+      else if (p1Capacity <= 10) drivers.push(`Caution: ${trailTeam} has limited quick-strike comeback capacity (Explosive ${cap.explosive.toFixed(1)}/10)`);
+      if (inWindow && deficit >= 7 && deficit <= 14) drivers.push(`Prime Q${g.qtr} comeback window (${deficit}-pt deficit)`);
+      if (typeof bs.trailYpp === 'number' && typeof bs.leadYpp === 'number' && bs.trailYpp - bs.leadYpp >= 0.5) {
+        drivers.push(`${trailTeam} outgaining ${leadTeam} (${bs.trailYpp.toFixed(1)} vs ${bs.leadYpp.toFixed(1)} yds/play)`);
+      }
+      if (pregameSpreadTrail < 0) drivers.push(`${trailTeam} was the stronger pregame favorite`);
+      if (toDiff <= -1) drivers.push(`Turnover luck gap (${toDiff}) favors regression toward ${trailTeam}`);
+      if (b4q >= 2) drivers.push(`${leadTeam} has struggled to close late leads this season`);
+      if (b4q === 0) drivers.push(`Caution: ${leadTeam} has been a lockdown closer in Q4`);
+      if (deficit >= 15) drivers.push('Blowout risk: 15+ point deficits rarely flip');
+      if (g.qtr === 4 && g.clockSec < 240) drivers.push('Clock cliff: under 4:00 remaining');
+      if (!drivers.length) drivers.push('Standard live game-state comeback trajectory');
+
+      const isAlerting = nextStatus === 'LOCKED';
+
+      return {
+        trailSide, leadSide, trailTeam, leadTeam, deficit, tied, hasPoss,
+        wp: wpPct / 100, wpPct, rawWpPct: rawWp * 100, deltaPct,
+        viabilityScore, viabilityGrade, pillars,
+        windowStatus: nextStatus, windowStreak: nextStreak,
+        espnTrailWpPct: typeof bs.espnTrailWpPct === 'number' ? bs.espnTrailWpPct : null,
+        espnEdgePct,
+        timing, reports, cautions, drivers, isAlerting
+      };
+    }
+
+    // =========================================================================
+    // WEEKLY PERFORMANCE AUDIT LEDGER (AUTO-CAPTURE + AUTO-GRADE + BRIER SCORE)
+    // =========================================================================
+    function loadAuditLedger() {
+      try {
+        const raw = localStorage.getItem('comeback_ticker_audit_v3');
+        if (raw) state.auditLedger = JSON.parse(raw) || [];
+      } catch (e) {}
+    }
+
+    function saveAuditLedger() {
+      try {
+        localStorage.setItem('comeback_ticker_audit_v3', JSON.stringify(state.auditLedger.slice(0, 250)));
+      } catch (e) {}
+      updateAuditBadge();
+    }
+
+    function updateAuditBadge() {
+      const el = document.getElementById('audit-badge');
+      if (!el) return;
+      const liveCount = state.auditLedger.filter(r => r.source === 'live').length;
+      el.textContent = liveCount > 0 ? liveCount : state.auditLedger.length;
+    }
+
+    function syncAuditLedger() {
+      let changed = false;
+      const source = state.liveWatchActive ? 'live' : 'sim';
+
+      state.games.forEach(g => {
+        const a = evaluateGame(g, false);
+        const existing = state.auditLedger.find(r => r.gameId === g.id && r.source === source && r.week === state.currentWeekLabel);
+
+        // 1. Auto-capture when a game enters a LOCKED Comeback Window
+        if (a.windowStatus === 'LOCKED' && !existing) {
+          state.auditLedger.unshift({
+            id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            gameId: g.id,
+            source,
+            week: state.currentWeekLabel,
+            date: new Date().toLocaleDateString([], { month: 'short', day: 'numeric' }),
+            matchup: `${g.away}@${g.home}`,
+            trailTeam: a.trailTeam,
+            leadTeam: a.leadTeam,
+            lockedAt: `Q${g.qtr} ${formatClock(g.clockSec)} (-${a.deficit})`,
+            entryDeficit: a.deficit,
+            entryWpPct: Number(a.wpPct.toFixed(1)),
+            espnWpPct: a.espnTrailWpPct,
+            viabilityScore: a.viabilityScore,
+            minDeficitAfter: a.deficit,
+            peakWpAfter: Number(a.wpPct.toFixed(1)),
+            finalScore: '',
+            status: 'OPEN' // 'OPEN' | 'WON' | 'LOST'
+          });
+          changed = true;
+        }
+
+        // 2. Update live trajectory (peak WP & closest deficit for 1-score rally tracking) & auto-grade on FINAL
+        if (existing) {
+          if (!g.finished && g.gameState !== 'pre') {
+            const trailIsAway = existing.trailTeam === g.away;
+            const curDeficit = trailIsAway ? (g.homeScore - g.awayScore) : (g.awayScore - g.homeScore);
+            const curTrailWp = a.trailTeam === existing.trailTeam ? a.wpPct : (100 - a.wpPct);
+            if (curDeficit < existing.minDeficitAfter) {
+              existing.minDeficitAfter = curDeficit;
+              changed = true;
+            }
+            if (curTrailWp > existing.peakWpAfter) {
+              existing.peakWpAfter = Number(curTrailWp.toFixed(1));
+              changed = true;
+            }
+          }
+          if ((g.finished || g.gameState === 'post') && existing.status === 'OPEN') {
+            const trailIsAway = existing.trailTeam === g.away;
+            const won = trailIsAway ? (g.awayScore > g.homeScore) : (g.homeScore > g.awayScore);
+            existing.status = won ? 'WON' : 'LOST';
+            existing.finalScore = `${g.away} ${g.awayScore}–${g.homeScore} ${g.home}`;
+            if (won) existing.minDeficitAfter = Math.min(existing.minDeficitAfter, 0);
+            changed = true;
+          }
+        }
+      });
+
+      if (changed) saveAuditLedger();
+    }
+
+    function computeAuditStats(rows) {
+      const graded = rows.filter(r => r.status === 'WON' || r.status === 'LOST');
+      const wins = graded.filter(r => r.status === 'WON').length;
+      const actualPct = graded.length ? (wins / graded.length) * 100 : null;
+      const expectedPct = graded.length ? (graded.reduce((s, r) => s + r.entryWpPct, 0) / graded.length) : null;
+      const brier = graded.length
+        ? graded.reduce((s, r) => {
+            const p = r.entryWpPct / 100;
+            const y = r.status === 'WON' ? 1 : 0;
+            return s + Math.pow(p - y, 2);
+          }, 0) / graded.length
+        : null;
+      const espnGraded = graded.filter(r => typeof r.espnWpPct === 'number');
+      const espnBrier = espnGraded.length
+        ? espnGraded.reduce((s, r) => s + Math.pow((r.espnWpPct / 100) - (r.status === 'WON' ? 1 : 0), 2), 0) / espnGraded.length
+        : null;
+      const rallied = rows.filter(r => r.status === 'WON' || r.minDeficitAfter <= 8 || r.peakWpAfter >= 45).length;
+      const rallyPct = rows.length ? (rallied / rows.length) * 100 : null;
+      return { total: rows.length, open: rows.length - graded.length, graded: graded.length, wins, actualPct, expectedPct, brier, espnBrier, rallyPct };
+    }
+
+    function markAuditResult(id, status) {
+      const rec = state.auditLedger.find(r => r.id === id);
+      if (!rec) return;
+      rec.status = status;
+      saveAuditLedger();
+      renderAuditDrawer();
+    }
+
+    function exportAuditCsv() {
+      const rows = getFilteredAuditRows();
+      if (!rows.length) { showToast('No audit windows to export yet.', 'warn'); return; }
+      const hdr = 'week,date,source,matchup,trailTeam,lockedAt,entryWpPct,espnWpPct,viabilityScore,minDeficitAfter,peakWpAfter,status,finalScore';
+      const lines = rows.map(r => `${r.week},${r.date},${r.source},${r.matchup},${r.trailTeam},"${r.lockedAt}",${r.entryWpPct},${r.espnWpPct ?? ''},${r.viabilityScore},${r.minDeficitAfter},${r.peakWpAfter},${r.status},"${r.finalScore || ''}"`);
+      const blob = new Blob([[hdr, ...lines].join('\n')], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `comeback_ticker_audit_${state.auditWeekFilter.toLowerCase().replace(/\s+/g, '_')}.csv`; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+      showToast('Exported Weekly Audit CSV', 'success');
+    }
+
+    function copyWeeklyAuditSummary() {
+      const rows = getFilteredAuditRows();
+      if (!rows.length) { showToast('No locked windows recorded yet.', 'warn'); return; }
+      const st = computeAuditStats(rows);
+      const lines = [
+        `Comeback Ticker Weekly Audit (${state.auditWeekFilter} · ${state.auditSourceFilter === 'live' ? 'Live ESPN Only' : 'Live + Demo'})`,
+        `Locked Windows: ${st.total} (${st.graded} graded, ${st.open} open)`,
+        st.graded ? `Conversion: ${st.wins}/${st.graded} (${st.actualPct.toFixed(1)}% actual vs ${st.expectedPct.toFixed(1)}% expected)` : 'Conversion: Pending final scores',
+        st.brier !== null ? `Brier Score: ${st.brier.toFixed(3)}${st.espnBrier !== null ? ` (ESPN baseline: ${st.espnBrier.toFixed(3)})` : ''}` : '',
+        st.rallyPct !== null ? `1-Score / Hedge Rally Rate: ${st.rallyPct.toFixed(0)}%` : '',
+        '',
+        ...rows.map(r => `- [${r.week}] ${r.matchup} (${r.trailTeam} @ ${r.lockedAt}): Model ${r.entryWpPct}%${r.espnWpPct !== null && r.espnWpPct !== undefined ? ` vs ESPN ${r.espnWpPct}%` : ''} | Viability ${r.viabilityScore} | Min Deficit ${r.minDeficitAfter} | ${r.status}${r.finalScore ? ' (' + r.finalScore + ')' : ''}`)
+      ].filter(Boolean).join('\n');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lines).then(() => showToast('Weekly Audit copied to clipboard!', 'success')).catch(() => fallbackCopy(lines));
+      } else {
+        fallbackCopy(lines);
+      }
+    }
+
+    function fallbackCopy(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('Weekly Audit copied to clipboard!', 'success');
+      } catch (e) {
+        showToast('Could not copy automatically — use Export CSV.', 'warn');
+      }
+    }
+
+    function getFilteredAuditRows() {
+      return state.auditLedger.filter(r => {
+        if (state.auditSourceFilter === 'live' && r.source !== 'live') return false;
+        if (state.auditWeekFilter !== 'ALL' && r.week !== state.auditWeekFilter) return false;
+        return true;
+      });
+    }
+
+    // =========================================================================
+    // HISTORY, SPARKLINES & FIELD REPORTS
+    // =========================================================================
+    function seedWpHistory() {
+      const trends = {
+        'sim-cin-lac': [-3.4, -2.5, -1.9, -1.3, -0.7, -0.3, 0],
+        'sim-bal-car': [-4.8, -3.6, -2.8, -2.0, -1.2, -0.5, 0],
+        'sim-kan-buf': [-1.8, -1.5, -1.1, -0.8, -0.5, -0.2, 0],
+        'sim-lvr-den': [-3.2, -2.4, -1.7, -1.1, -0.6, -0.2, 0],
+        'sim-nyj-mia': [+1.8, +1.4, +1.0, +0.6, +0.3, +0.1, 0],
+        'sim-phi-det': [+2.9, +2.2, +1.6, +1.0, +0.5, +0.2, 0]
+      };
+      state.games.forEach(g => {
+        const ev = evaluateGame(g, true);
+        const cur = ev.wpPct;
+        const offsets = trends[g.id] || [-1.5, -1.0, -0.6, -0.3, 0];
+        const hist = offsets.map(d => Math.max(1, Math.min(92, Number((cur + d).toFixed(1)))));
+        state.wpHistoryMap[g.id] = hist;
+        if (hist.length >= 2) state.prevWpMap[g.id] = hist[hist.length - 2];
+      });
+    }
+
+    function pushWpHistory() {
+      state.games.forEach(g => {
+        if (g.gameState === 'pre') return;
+        const sig = `${g.qtr}-${g.clockSec}-${g.awayScore}-${g.homeScore}-${g.down}-${g.ydstogo}`;
+        const changed = state.lastStateSigMap[g.id] !== sig;
+        const ev = evaluateGame(g, changed);
+        const cur = Number(ev.wpPct.toFixed(1));
+        if (!state.wpHistoryMap[g.id]) {
+          state.wpHistoryMap[g.id] = [cur];
+          state.lastStateSigMap[g.id] = sig;
+          return;
+        }
+        if (changed) {
+          const arr = state.wpHistoryMap[g.id];
+          state.prevWpMap[g.id] = arr[arr.length - 1];
+          arr.push(cur);
+          if (arr.length > 12) arr.shift();
+          state.lastStateSigMap[g.id] = sig;
+        }
+      });
+      syncAuditLedger();
+    }
+
+    function renderSparklineSvg(points, strokeColor) {
+      const pts = (points && points.length >= 2) ? points : [15, 15];
+      const w = 74, h = 22, pad = 3;
+      const minV = Math.min(...pts) - 1.5;
+      const maxV = Math.max(...pts) + 1.5;
+      const span = Math.max(3, maxV - minV);
+      const coords = pts.map((v, i) => {
+        const x = pad + (i / (pts.length - 1)) * (w - pad * 2);
+        const y = h - pad - ((v - minV) / span) * (h - pad * 2);
+        return [Number(x.toFixed(1)), Number(y.toFixed(1))];
+      });
+      const poly = coords.map(c => c.join(',')).join(' ');
+      const last = coords[coords.length - 1];
+      return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="shrink-0 overflow-visible" aria-hidden="true">
+        <polyline fill="none" stroke="${strokeColor}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" points="${poly}" />
+        <circle cx="${last[0]}" cy="${last[1]}" r="2.3" fill="${strokeColor}" />
+      </svg>`;
+    }
+
+    function americanToImplied(ml) {
+      return ml > 0 ? 100 / (ml + 100) : Math.abs(ml) / (Math.abs(ml) + 100);
+    }
+
+    function devigPower(dogML, favML) {
+      const q1 = americanToImplied(dogML);
+      const q2 = americanToImplied(favML);
+      if (q1 + q2 <= 1.0001) return q1 / (q1 + q2);
+      let lo = 1.0, hi = 4.0;
+      for (let i = 0; i < 36; i++) {
+        const mid = (lo + hi) / 2;
+        if (Math.pow(q1, mid) + Math.pow(q2, mid) > 1) lo = mid; else hi = mid;
+      }
+      return Math.pow(q1, (lo + hi) / 2);
+    }
+
+    function getActiveReports(gameId) {
+      const map = state.fieldReports[gameId] || {};
+      const now = Date.now();
+      const out = [];
+      FIELD_TAGS.forEach(tag => {
+        const rec = map[tag.id];
+        if (!rec || rec.confirms <= 0) return;
+        const ageMs = now - rec.updatedAt;
+        if (ageMs > FIELD_TTL_MS || rec.consecDenies >= 2) return;
+        const net = Math.max(0, rec.confirms - rec.denies);
+        if (net <= 0) return;
+        out.push({ ...tag, ...rec, net, ageMin: Math.max(0, Math.round(ageMs / 60000)) });
+      });
+      return out.sort((a, b) => b.net - a.net);
+    }
+
+    function voteReport(gameId, tagId, action) {
+      if (!state.fieldReports[gameId]) state.fieldReports[gameId] = {};
+      const now = Date.now();
+      const rec = state.fieldReports[gameId][tagId] || { confirms: 0, denies: 0, consecDenies: 0, updatedAt: now };
+      const tag = FIELD_TAGS.find(t => t.id === tagId);
+      if (action === 'confirm') {
+        rec.confirms += 1;
+        rec.consecDenies = 0;
+        rec.updatedAt = now;
+        state.fieldReports[gameId][tagId] = rec;
+        showToast(`Confirmed: ${tag ? tag.label : tagId}`, tag && tag.dir === 'neg' ? 'warn' : 'info');
+      } else {
+        rec.denies += 1;
+        rec.consecDenies += 1;
+        rec.updatedAt = now;
+        if (rec.consecDenies >= 2) {
+          delete state.fieldReports[gameId][tagId];
+          showToast(`Cleared "${tag ? tag.label : tagId}" (2× Not Seeing It)`, 'info');
+        } else {
+          state.fieldReports[gameId][tagId] = rec;
+          showToast(`Flagged fading: ${tag ? tag.label : tagId}`, 'info');
+        }
+      }
+      renderAll();
+      evaluateAlerts(false);
+    }
+
+    function playChime() {
+      if (!state.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        [587.33, 880].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.11, ctx.currentTime + i * 0.14 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.14 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.14);
+          osc.stop(ctx.currentTime + i * 0.14 + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    function evaluateAlerts(triggerSound = true) {
+      const alerting = state.games
+        .map(g => ({ g, a: evaluateGame(g, false) }))
+        .filter(x => x.a.isAlerting)
+        .sort((x, y) => y.a.wpPct - x.a.wpPct);
+
+      document.getElementById('alert-count-pill').textContent = alerting.length;
+      const banner = document.getElementById('alert-banner');
+      if (!alerting.length) {
+        banner.classList.add('hidden');
+        state.topAlertGameId = null;
+        return;
+      }
+
+      const top = alerting[0];
+      state.topAlertGameId = top.g.id;
+      const extra = alerting.length > 1 ? ` (+${alerting.length - 1} more)` : '';
+      const warn = top.a.cautions.length ? ` · ⚠ ${top.a.cautions[0].short}` : '';
+      document.getElementById('alert-banner-text').textContent =
+        `${top.a.trailTeam} down ${top.a.deficit} to ${top.a.leadTeam} (Q${top.g.qtr} ${formatClock(top.g.clockSec)}) — ${top.a.wpPct.toFixed(1)}% Rate · Viab ${top.a.viabilityScore}${warn}${extra}`;
+      banner.classList.remove('hidden');
+
+      if (triggerSound) {
+        const key = `${top.g.id}-locked-${top.g.qtr}`;
+        if (!state.alertedKeys[key]) {
+          state.alertedKeys[key] = true;
+          playChime();
+        }
+      }
+    }
+
+    // Live ESPN Scoreboard + Summary Box-Score Polling
+    async function fetchEspnLive() {
+      const msg = document.getElementById('espn-status-msg');
+      state.liveFetchState = 'loading';
+      state.liveErrorMsg = '';
+      msg.textContent = 'Syncing live NFL scoreboard & box scores from ESPN...';
+      const t0 = Date.now();
+      let timerId = null;
+      try {
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        if (controller) timerId = setTimeout(() => controller.abort(), 8000);
+        const res = await fetch('https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard', {
+          cache: 'no-store',
+          signal: controller ? controller.signal : undefined
+        });
+        if (timerId) clearTimeout(timerId);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const events = data.events || [];
+        const wkNum = data.week && data.week.number;
+        state.currentWeekLabel = wkNum ? `Week ${wkNum}` : `Week (${new Date().toLocaleDateString([], { month: 'short', day: 'numeric' })})`;
+        state.liveLatencyMs = Date.now() - t0;
+        state.liveFetchState = 'connected';
+        document.getElementById('watch-last-sync').textContent = `Last: ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })} (${state.liveLatencyMs}ms)`;
+
+        const mapped = events.map(mapEspnEventToGame);
+        const liveCount = mapped.filter(g => g.gameState === 'in').length;
+        const preCount = mapped.filter(g => g.gameState === 'pre').length;
+        const postCount = mapped.filter(g => g.gameState === 'post').length;
+
+        state.games = mapped;
+        if (liveCount > 0) {
+          msg.textContent = `LIVE ${state.currentWeekLabel} · ${liveCount} active (${preCount} upcoming · ${postCount} final) · Locking ≥${state.alertThreshold}%`;
+        } else {
+          msg.textContent = `Armed (${state.currentWeekLabel}) · 0 live (${preCount} scheduled · ${postCount} final). Polling every 30s.`;
+        }
+        pushWpHistory();
+        renderAll();
+        evaluateAlerts(liveCount > 0);
+
+        // Background box-score & ESPN WP enrichment for active Q2-Q4 games
+        if (liveCount > 0) {
+          const enriched = await enrichLiveSummaries(state.games);
+          if (enriched && state.liveWatchActive) {
+            state.games.forEach(g => evaluateGame(g, true));
+            syncAuditLedger();
+            renderAll();
+            evaluateAlerts(false);
+          }
+        }
+      } catch (e) {
+        if (timerId) clearTimeout(timerId);
+        state.liveFetchState = 'error';
+        state.liveErrorMsg = e && e.name === 'AbortError' ? 'Request timed out (8s)' : (e && e.message) || 'Network unavailable';
+        state.games = [];
+        msg.textContent = `ESPN live feed unreachable (${state.liveErrorMsg}) — retrying every 30s.`;
+        renderAll();
+        evaluateAlerts(false);
+      }
+    }
+
+    function setLiveWatch(active) {
+      if (state.watchPollTimer) clearInterval(state.watchPollTimer);
+      if (state.watchTickTimer) clearInterval(state.watchTickTimer);
+      state.liveWatchActive = active;
+      state.feedMode = active ? 'espn' : 'sim';
+
+      const strip = document.getElementById('espn-strip');
+      const btn = document.getElementById('btn-live-watch');
+      const txt = document.getElementById('live-watch-text');
+      const lbl = document.getElementById('feed-label');
+      const dot = document.getElementById('feed-dot');
+
+      if (active) {
+        toggleSim(false);
+        state.games = [];
+        state.smoothedWpMap = {};
+        state.windowState = {};
+        state.liveFetchState = 'loading';
+        strip.classList.remove('hidden');
+        txt.textContent = 'Stop Watch';
+        btn.className = 'min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 active:scale-[0.98] text-white font-semibold text-xs flex items-center gap-1.5 transition whitespace-nowrap';
+        lbl.textContent = 'Live ESPN';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 live-dot';
+        state.watchCountdown = 30;
+        renderAll();
+        evaluateAlerts(false);
+        fetchEspnLive();
+        state.watchPollTimer = setInterval(() => { state.watchCountdown = 30; fetchEspnLive(); }, 30000);
+        state.watchTickTimer = setInterval(() => {
+          state.watchCountdown = Math.max(1, state.watchCountdown - 1);
+          document.getElementById('watch-countdown').textContent = `Next: ${state.watchCountdown}s`;
+        }, 1000);
+      } else {
+        strip.classList.add('hidden');
+        txt.textContent = 'Live Watch';
+        btn.className = 'min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-semibold text-xs flex items-center gap-1.5 transition whitespace-nowrap';
+        lbl.textContent = 'Demo Sim';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-blue-500';
+        state.currentWeekLabel = 'Demo';
+        state.liveFetchState = 'idle';
+        state.games = createInitialSlate();
+        state.prevWpMap = {};
+        state.smoothedWpMap = {};
+        state.windowState = {};
+        state.lastStateSigMap = {};
+        seedFieldReports();
+        seedWpHistory();
+        syncAuditLedger();
+        renderAll();
+        evaluateAlerts(false);
+      }
+    }
+
+    function stepSim() {
+      state.games.forEach(g => {
+        if (g.finished) return;
+        state.prevWpMap[g.id] = evaluateGame(g, false).wpPct;
+        const burn = 25 + Math.floor(Math.random() * 35);
+        g.clockSec -= burn;
+        if (g.clockSec <= 0) {
+          if (g.qtr < 4) { g.qtr += 1; g.clockSec = 900; }
+          else { g.clockSec = 0; g.finished = true; g.lastPlay = 'FINAL — Game complete.'; return; }
+        }
+        const roll = Math.random();
+        if (roll < 0.24) {
+          const yds = 12 + Math.floor(Math.random() * 18);
+          g.yardline100 = Math.max(5, g.yardline100 - yds);
+          g.down = 1; g.ydstogo = 10;
+          g.lastPlay = `${g.possession === 'away' ? g.away : g.home} ${yds}-yd pass completion (1st & 10).`;
+          if (g.yardline100 <= 12 && Math.random() < 0.55) {
+            if (g.possession === 'away') g.awayScore += 7; else g.homeScore += 7;
+            g.possession = g.possession === 'away' ? 'home' : 'away';
+            g.yardline100 = 75; g.down = 1; g.ydstogo = 10;
+            g.lastPlay = `TOUCHDOWN! Score now ${g.away} ${g.awayScore} – ${g.homeScore} ${g.home}.`;
+          }
+        } else if (roll < 0.44) {
+          g.possession = g.possession === 'away' ? 'home' : 'away';
+          g.yardline100 = 72; g.down = 1; g.ydstogo = 10;
+          g.lastPlay = `Drive stalls — possession flips to ${g.possession === 'away' ? g.away : g.home}.`;
+        } else {
+          g.down = Math.min(4, g.down + 1);
+          g.ydstogo = Math.max(1, g.ydstogo - Math.floor(Math.random() * 5));
+          g.lastPlay = `Short gain; ${g.down}${g.down === 2 ? 'nd' : g.down === 3 ? 'rd' : 'th'} & ${g.ydstogo}.`;
+        }
+      });
+      pushWpHistory();
+      renderAll();
+      evaluateAlerts(true);
+    }
+
+    function toggleSim(force) {
+      const next = typeof force === 'boolean' ? force : !state.simRunning;
+      if (state.simTimer) clearInterval(state.simTimer);
+      state.simRunning = next;
+      const txt = document.getElementById('sim-text');
+      const icon = document.getElementById('sim-icon');
+      if (next) {
+        txt.textContent = 'Pause';
+        icon.setAttribute('data-lucide', 'pause');
+        state.simTimer = setInterval(stepSim, 2600);
+      } else {
+        txt.textContent = 'Auto Sim';
+        icon.setAttribute('data-lucide', 'play');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function loadPersonalLog() {
+      try { const raw = localStorage.getItem('comeback_ticker_llv_v1'); if (raw) state.personalLog = JSON.parse(raw) || []; } catch (e) {}
+    }
+    function savePersonalLog() {
+      try { localStorage.setItem('comeback_ticker_llv_v1', JSON.stringify(state.personalLog.slice(-150))); } catch (e) {}
+    }
+    function logPriceNote(gameId) {
+      const g = state.games.find(x => x.id === gameId);
+      const inp = document.getElementById('drawer-ml-input');
+      if (!g || !inp) return;
+      const ml = parseInt(inp.value, 10);
+      if (isNaN(ml) || ml < 100) { showToast('Enter a positive underdog moneyline (e.g. 280).', 'warn'); return; }
+      const a = evaluateGame(g, false);
+      const imp = americanToImplied(ml);
+      const favImp = Math.max(0.52, Math.min(0.95, 1.04 - imp));
+      const favMl = -Math.round((favImp / (1 - favImp)) * 100 / 5) * 5;
+      const fair = Number((devigPower(ml, favMl) * 100).toFixed(2));
+      state.personalLog.unshift({
+        id: 'p-' + Date.now(),
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        gameId: g.id, matchup: `${g.away}@${g.home}`, trail: a.trailTeam,
+        wp: Number(a.wpPct.toFixed(1)), viability: a.viabilityScore, mlT0: ml, fairT0: fair,
+        tags: a.reports.map(r => r.label).join('; ')
+      });
+      savePersonalLog();
+      showToast(`Logged ${a.trailTeam} +${ml} (Fair ${fair}%)`, 'success');
+      renderDrawer(gameId);
+    }
+    function exportLogCsv() {
+      if (!state.personalLog.length) { showToast('No snapshots logged yet.', 'warn'); return; }
+      const hdr = 'time,matchup,trailTeam,sustainedWP,viability,mlT0,powerFairT0,tags';
+      const rows = state.personalLog.map(r => `${r.time},${r.matchup},${r.trail},${r.wp},${r.viability ?? ''},${r.mlT0},${r.fairT0},"${r.tags}"`);
+      const blob = new Blob([[hdr, ...rows].join('\n')], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'comeback_ticker_log.csv'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+    }
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const cls = type === 'success' ? 'bg-emerald-600 text-white' : type === 'warn' ? 'bg-amber-600 text-white' : 'bg-slate-900 dark:bg-slate-800 text-white border border-slate-700';
+      el.className = `px-3.5 py-2 rounded-lg text-xs font-medium shadow-lg pointer-events-auto ${cls}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    // =========================================================================
+    // RENDERING — STOCK-TICKER ROWS, GAME SHEET & WEEKLY AUDIT SHEET
+    // =========================================================================
+    function renderAll() {
+      renderTickerRows();
+      if (state.inspectedGameId) renderDrawer(state.inspectedGameId);
+      if (state.auditOpen) renderAuditDrawer();
+      updateAuditBadge();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderTickerRows() {
+      const container = document.getElementById('ticker-rows');
+      let items = state.games.map(g => ({ g, a: evaluateGame(g, false) }));
+
+      if (state.filter === 'alert') items = items.filter(x => x.a.isAlerting);
+      else if (state.filter === 'optimal') items = items.filter(x => !x.g.finished && x.a.timing.optimal);
+
+      const stateRank = g => (g.gameState === 'in' || !g.gameState) ? 0 : g.gameState === 'pre' ? 1 : 2;
+      items.sort((x, y) => {
+        const rx = stateRank(x.g), ry = stateRank(y.g);
+        if (rx !== ry) return rx - ry;
+        if (x.g.finished !== y.g.finished) return x.g.finished ? 1 : -1;
+        if (state.sort === 'viability') return y.a.viabilityScore - x.a.viabilityScore;
+        if (state.sort === 'momentum') return y.a.deltaPct - x.a.deltaPct;
+        if (state.sort === 'deficit') return x.a.deficit - y.a.deficit;
+        return y.a.wpPct - x.a.wpPct;
+      });
+
+      if (!items.length) {
+        if (state.liveWatchActive && state.liveFetchState === 'loading') {
+          container.innerHTML = `<div class="px-4 py-12 text-center text-xs t2 font-mono">Connecting to ESPN live NFL scoreboard...</div>`;
+        } else if (state.liveWatchActive && state.liveFetchState === 'error') {
+          container.innerHTML = `
+            <div class="px-6 py-12 text-center space-y-2.5">
+              <div class="text-sm font-semibold t1">Live ESPN Feed Unreachable</div>
+              <p class="text-xs t3 max-w-md mx-auto">Could not reach ESPN's live scoreboard (${state.liveErrorMsg}). Live Watch will auto-retry every 30s.</p>
+              <div class="flex items-center justify-center gap-2 pt-1">
+                <button id="btn-empty-retry" type="button" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold">Retry Live Feed</button>
+                <button id="btn-empty-demo" type="button" class="px-3 py-1.5 rounded-lg subtle t1 text-xs font-medium">Return to Demo Slate</button>
+              </div>
+            </div>`;
+          const rBtn = document.getElementById('btn-empty-retry');
+          const dBtn = document.getElementById('btn-empty-demo');
+          if (rBtn) rBtn.addEventListener('click', fetchEspnLive);
+          if (dBtn) dBtn.addEventListener('click', () => setLiveWatch(false));
+        } else if (state.liveWatchActive && state.games.length === 0) {
+          container.innerHTML = `<div class="px-4 py-12 text-center text-xs t2">0 NFL games scheduled or active on ESPN right now — armed and polling every 30s.</div>`;
+        } else {
+          container.innerHTML = `<div class="px-4 py-10 text-center text-xs t3">No games match this filter right now.</div>`;
+        }
+        return;
+      }
+
+      container.innerHTML = items.map(({ g, a }) => {
+        const deltaUp = a.deltaPct > 0.15;
+        const deltaDown = a.deltaPct < -0.15;
+        const deltaStr = deltaUp ? `▲ +${a.deltaPct.toFixed(1)}%` : deltaDown ? `▼ ${a.deltaPct.toFixed(1)}%` : '— 0.0%';
+        const deltaCls = deltaUp ? 'text-emerald-600 dark:text-emerald-400' : deltaDown ? 'text-rose-600 dark:text-rose-400' : 't3';
+        const hasCaution = a.cautions.length > 0;
+        const isCautionSpot = a.isAlerting && hasCaution;
+        const wpCls = isCautionSpot
+          ? 'text-amber-600 dark:text-amber-400'
+          : a.isAlerting
+            ? 'text-emerald-600 dark:text-emerald-400'
+            : a.wpPct >= 18
+              ? 'text-blue-600 dark:text-blue-400'
+              : 't2';
+        const sparkStroke = isCautionSpot ? '#f59e0b' : a.isAlerting ? '#10b981' : '#3b82f6';
+        const topChip = a.reports[0] || null;
+        const rowHighlight = isCautionSpot
+          ? 'border-l-2 border-l-amber-500'
+          : a.isAlerting
+            ? 'border-l-2 border-l-emerald-500'
+            : a.windowStatus === 'BUILDING'
+              ? 'border-l-2 border-l-blue-500'
+              : 'border-l-2 border-l-transparent';
+
+        const spotBadge = isCautionSpot
+          ? '<span class="text-[10px] font-mono font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap">CAUTION LOCK</span>'
+          : a.isAlerting
+            ? '<span class="text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">LOCKED SPOT</span>'
+            : a.windowStatus === 'BUILDING'
+              ? '<span class="text-[10px] font-mono font-semibold text-blue-600 dark:text-blue-400 whitespace-nowrap">BUILDING (1/2)</span>'
+              : '<span class="text-[10px] font-mono t3 whitespace-nowrap">Monitoring</span>';
+
+        return `
+          <div data-open-game="${g.id}" class="ticker-row cursor-pointer px-3.5 sm:px-4 py-3 grid grid-cols-12 gap-x-3 gap-y-2 md:gap-3 items-center tabular-nums ${rowHighlight}">
+            <!-- Clock & Down/Distance Situation -->
+            <div class="col-span-12 md:col-span-2 flex md:flex-col items-center md:items-start justify-between gap-2 md:gap-0.5">
+              <div class="flex items-center gap-1.5 font-mono text-xs font-semibold t1 shrink-0">
+                ${a.isPregame ? '<span class="text-blue-500">UPCOMING</span>' : g.finished ? '<span class="t3">FINAL</span>' : g.isHalftime ? '<span class="text-emerald-500">HALF</span>' : `<span>${g.isOT ? 'OT' : 'Q' + g.qtr}</span><span class="t2">${formatClock(g.clockSec)}</span>`}
+                ${!a.isPregame && !g.finished && !a.tied ? `<span class="text-[10px] t3">· ${a.trailTeam} -${a.deficit}</span>` : ''}
+              </div>
+              <span class="text-[11px] font-mono t3 truncate text-right md:text-left">${formatSituation(g)}</span>
+            </div>
+
+            <!-- Matchup & Score -->
+            <div class="col-span-6 md:col-span-2 space-y-1 md:space-y-0.5 pr-1 md:pr-0">
+              <div class="flex items-center justify-between text-sm ${a.trailSide === 'away' && !a.tied ? 'font-bold t1' : 'font-medium t2'}">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span>${g.away}</span>
+                  ${g.possession === 'away' && !g.finished ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" title="Possession"></span>' : ''}
+                  ${a.trailSide === 'away' && !a.tied ? '<span class="px-1 py-0.2 rounded text-[9px] font-mono font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400">DOG</span>' : ''}
+                </div>
+                <span class="font-mono text-[15px] md:text-sm">${g.awayScore}</span>
+              </div>
+              <div class="flex items-center justify-between text-sm ${a.trailSide === 'home' && !a.tied ? 'font-bold t1' : 'font-medium t2'}">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span>${g.home}</span>
+                  ${g.possession === 'home' && !g.finished ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" title="Possession"></span>' : ''}
+                  ${a.trailSide === 'home' && !a.tied ? '<span class="px-1 py-0.2 rounded text-[9px] font-mono font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400">DOG</span>' : ''}
+                </div>
+                <span class="font-mono text-[15px] md:text-sm">${g.homeScore}</span>
+              </div>
+            </div>
+
+            <!-- Sustained Comeback Rate + Viability Score + Sparkline -->
+            <div class="col-span-6 md:col-span-3 flex items-center justify-end md:justify-between gap-2">
+              ${a.isPregame ? `
+                <div class="text-xs font-mono t3">Awaiting kickoff</div>
+              ` : `
+                <div class="min-w-0 text-right md:text-left">
+                  <div class="flex items-baseline justify-end md:justify-start gap-1.5">
+                    <span class="text-lg font-bold font-mono ${wpCls}">${a.wpPct.toFixed(1)}%</span>
+                    <span class="text-[11px] font-mono font-semibold ${deltaCls} whitespace-nowrap">${deltaStr}</span>
+                  </div>
+                  <div class="flex items-center justify-end md:justify-start gap-1.5 mt-0.5">
+                    ${spotBadge}
+                    ${!g.finished ? `<span class="px-1.5 py-0.2 rounded border text-[9px] font-mono font-semibold ${a.viabilityGrade.cls}" title="5-Pillar Comeback Viability">V${a.viabilityScore} · ${a.viabilityGrade.grade}</span>` : ''}
+                  </div>
+                </div>
+                <div class="hidden sm:block shrink-0">${renderSparklineSvg(state.wpHistoryMap[g.id], sparkStroke)}</div>
+              `}
+            </div>
+
+            <!-- Entry Timing Pill -->
+            <div class="col-span-6 md:col-span-2 flex items-center">
+              <span class="px-2 py-1 rounded-md border text-[10px] font-mono font-semibold whitespace-nowrap truncate max-w-full ${a.timing.cls}">${a.timing.label}</span>
+            </div>
+
+            <!-- Trending Field Report (Waze) Chip -->
+            <div class="col-span-6 md:col-span-3 flex items-center justify-end gap-1.5 flex-nowrap min-w-0">
+              ${topChip ? `
+                <span class="inline-flex items-center gap-1 pl-2 pr-1 py-1 md:py-0.5 rounded-full text-[10px] font-mono whitespace-nowrap border min-w-0 ${topChip.dir === 'neg' ? 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/30' : 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/25'}">
+                  <span class="truncate">${topChip.dir === 'neg' ? '⚠' : '▲'} ${topChip.short} · ${topChip.net}</span>
+                  <button type="button" data-v-game="${g.id}" data-v-tag="${topChip.id}" data-v-act="confirm" class="btn-chip-vote font-bold hover:underline px-1.5 py-0.5 rounded-full bg-black/5 dark:bg-white/10 shrink-0" title="Confirm">+1</button>
+                  <button type="button" data-v-game="${g.id}" data-v-tag="${topChip.id}" data-v-act="deny" class="btn-chip-vote opacity-75 hover:opacity-100 px-1 py-0.5 shrink-0" title="Not seeing it">×</button>
+                </span>
+              ` : `<span class="text-[10px] font-mono t3 whitespace-nowrap">No reports</span>`}
+              <button type="button" data-open-btn="${g.id}" class="btn-row-add shrink-0 w-7 h-7 md:w-auto md:h-auto md:px-2 md:py-1 flex items-center justify-center rounded-md subtle hover:border-blue-500 text-xs md:text-[10px] font-mono t2 hover:t1" title="Report what you see">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-open-game]').forEach(row => {
+        row.addEventListener('click', () => openDrawer(row.dataset.openGame));
+      });
+      container.querySelectorAll('.btn-row-add').forEach(btn => {
+        btn.addEventListener('click', e => { e.stopPropagation(); openDrawer(btn.dataset.openBtn); });
+      });
+      container.querySelectorAll('.btn-chip-vote').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          voteReport(btn.dataset.vGame, btn.dataset.vTag, btn.dataset.vAct);
+        });
+      });
+    }
+
+    function openDrawer(gameId) {
+      closeAuditDrawer(false);
+      state.inspectedGameId = gameId;
+      renderDrawer(gameId);
+      document.getElementById('drawer-backdrop').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+      const d = document.getElementById('game-drawer');
+      d.classList.remove('drawer-closed');
+      d.classList.add('drawer-open');
+    }
+
+    function closeDrawer(hideBackdrop = true) {
+      state.inspectedGameId = null;
+      const d = document.getElementById('game-drawer');
+      d.classList.remove('drawer-open');
+      d.classList.add('drawer-closed');
+      if (hideBackdrop && !state.auditOpen) {
+        document.getElementById('drawer-backdrop').classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+      }
+    }
+
+    function openAuditDrawer() {
+      closeDrawer(false);
+      state.auditOpen = true;
+      renderAuditDrawer();
+      document.getElementById('drawer-backdrop').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+      const d = document.getElementById('audit-drawer');
+      d.classList.remove('drawer-closed');
+      d.classList.add('drawer-open');
+    }
+
+    function closeAuditDrawer(hideBackdrop = true) {
+      state.auditOpen = false;
+      const d = document.getElementById('audit-drawer');
+      d.classList.remove('drawer-open');
+      d.classList.add('drawer-closed');
+      if (hideBackdrop && !state.inspectedGameId) {
+        document.getElementById('drawer-backdrop').classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+      }
+    }
+
+    function renderDrawer(gameId) {
+      const g = state.games.find(x => x.id === gameId);
+      if (!g) return;
+      const a = evaluateGame(g, false);
+      document.getElementById('drawer-title').textContent = `${g.away} ${g.awayScore} – ${g.homeScore} ${g.home}`;
+      document.getElementById('drawer-sub').textContent = g.finished ? 'FINAL' : `Q${g.qtr} · ${formatClock(g.clockSec)} · ${a.trailTeam} trailing by ${a.deficit}`;
+
+      const gameLogs = state.personalLog.filter(x => x.gameId === g.id).slice(0, 3);
+      const espnLine = a.espnTrailWpPct !== null
+        ? `<div class="text-[10px] font-mono t3 mt-1">ESPN Baseline: ${a.espnTrailWpPct.toFixed(1)}% · Divergence: <span class="${a.espnEdgePct >= 0 ? 'text-emerald-500' : 'text-rose-500'} font-semibold">${a.espnEdgePct >= 0 ? '+' : ''}${a.espnEdgePct.toFixed(1)}%</span></div>`
+        : '';
+
+      document.getElementById('drawer-body').innerHTML = `
+        <!-- Sustained Comeback Rate + Viability Header -->
+        <div class="p-3.5 sm:p-4 rounded-xl subtle flex flex-col sm:flex-row sm:items-center justify-between gap-3 tabular-nums">
+          <div class="flex items-center justify-between sm:block">
+            <div>
+              <div class="text-[11px] t3">${a.trailTeam} Sustained Comeback Rate</div>
+              <div class="flex items-baseline gap-2 mt-0.5">
+                <span class="text-3xl font-bold font-mono ${a.isAlerting ? 'text-emerald-600 dark:text-emerald-400' : 'text-blue-600 dark:text-blue-400'}">${a.wpPct.toFixed(1)}%</span>
+                <span class="px-1.5 py-0.5 rounded border text-[10px] font-mono font-bold ${a.viabilityGrade.cls}">Viability ${a.viabilityScore} (${a.viabilityGrade.grade})</span>
+              </div>
+              ${espnLine}
+            </div>
+            <div class="sm:hidden">${renderSparklineSvg(state.wpHistoryMap[g.id], a.isAlerting ? '#10b981' : '#3b82f6')}</div>
+          </div>
+          <div class="sm:text-right">
+            <span class="inline-block px-2.5 py-1 rounded-md border text-[10px] font-mono font-semibold ${a.timing.cls}">${a.timing.label}</span>
+            <div class="text-[11px] sm:text-[10px] t3 mt-1.5 sm:max-w-[180px] leading-snug">${a.timing.note}</div>
+          </div>
+        </div>
+
+        <!-- 5-Pillar Comprehensive Comeback Breakdown -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold t1">5-Pillar Comeback Breakdown</span>
+            <span class="text-[10px] font-mono t3">${g.boxStats && g.boxStats.liveVerified ? 'Live ESPN Box Score' : 'Model Priors'}</span>
+          </div>
+          <div class="space-y-2 p-3 rounded-xl subtle">
+            ${a.pillars.map(p => {
+              const pct = Math.round((p.score / p.max) * 100);
+              const barCls = pct >= 70 ? 'bg-emerald-500' : pct >= 48 ? 'bg-blue-500' : 'bg-amber-500';
+              return `
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span class="font-medium t1">${p.name}</span>
+                    <span class="font-mono t2">${p.score}/${p.max}</span>
+                  </div>
+                  <div class="h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                    <div class="h-full rounded-full ${barCls}" style="width:${pct}%"></div>
+                  </div>
+                  <div class="text-[10px] t3">${p.detail}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Latest Play & Plain-English Drivers -->
+        <div class="space-y-2">
+          <div class="text-[11px] font-semibold t2">Game Context</div>
+          <p class="p-3 rounded-lg subtle t1 leading-relaxed">${g.lastPlay}</p>
+          <ul class="space-y-1.5 pt-1">
+            ${a.drivers.map(d => `<li class="flex items-start gap-2 t2"><span class="text-blue-500 mt-0.5">•</span><span>${d}</span></li>`).join('')}
+          </ul>
+        </div>
+
+        <!-- Waze-Style Field Reports -->
+        <div class="space-y-2.5 pt-3 border-t divider">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold t1">Live Field Reports (Tap What You See)</span>
+            <span class="text-[10px] font-mono t3">15m decay · 2× prune</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${FIELD_TAGS.map(t => {
+              const active = a.reports.find(r => r.id === t.id);
+              const cnt = active ? active.net : 0;
+              const isNeg = t.dir === 'neg';
+              const cls = cnt > 0
+                ? (isNeg ? 'bg-rose-500/10 border-rose-500/35 text-rose-700 dark:text-rose-300' : 'bg-blue-500/10 border-blue-500/35 text-blue-700 dark:text-blue-300')
+                : 'subtle t2';
+              return `
+                <div class="p-2.5 rounded-xl sm:rounded-lg border ${cls} flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="font-semibold text-xs sm:text-[11px] truncate">${isNeg ? '⚠' : '▲'} ${t.label}</div>
+                    <div class="text-[10px] font-mono opacity-75 mt-0.5">${cnt > 0 ? `${cnt} confirmed · ${active.ageMin}m` : (isNeg ? 'Caution' : 'Boost')}</div>
+                  </div>
+                  <div class="flex items-center gap-1.5 sm:gap-1 shrink-0">
+                    <button type="button" data-d-tag="${t.id}" data-d-act="confirm" class="btn-d-vote min-w-[38px] min-h-[36px] sm:min-w-0 sm:min-h-0 px-2.5 sm:px-1.5 py-1.5 sm:py-0.5 rounded-lg sm:rounded bg-slate-900/10 dark:bg-white/10 hover:bg-emerald-500/20 active:scale-95 font-mono font-bold text-xs sm:text-[10px]" title="${t.desc}">+1</button>
+                    ${cnt > 0 ? `<button type="button" data-d-tag="${t.id}" data-d-act="deny" class="btn-d-vote min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 px-2 sm:px-1.5 py-1.5 sm:py-0.5 rounded-lg sm:rounded bg-slate-900/10 dark:bg-white/10 hover:bg-rose-500/20 active:scale-95 font-mono text-xs sm:text-[10px]" title="Not seeing it">×</button>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Optional Personal Odds Note -->
+        <div class="space-y-2 pt-3 border-t divider">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold t2">Personal Live Line Note</span>
+            <button id="btn-export-log" type="button" class="text-[10px] font-mono text-blue-600 dark:text-blue-400 hover:underline">Export CSV (${state.personalLog.length})</button>
+          </div>
+          <div class="flex gap-2">
+            <input id="drawer-ml-input" type="number" inputmode="numeric" placeholder="Sportsbook ML (e.g. 320)" class="flex-1 h-11 sm:h-9 px-3 rounded-lg subtle t1 font-mono text-base sm:text-xs focus:outline-none focus:border-blue-500" />
+            <button id="btn-log-price" type="button" class="h-11 sm:h-9 px-4 sm:px-3 rounded-lg bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-semibold text-sm sm:text-xs transition shrink-0">Log</button>
+          </div>
+          ${gameLogs.map(l => `
+            <div class="px-2.5 py-1.5 rounded-lg subtle flex items-center justify-between font-mono text-[10px] t2">
+              <span>${l.time} · ${l.trail} +${l.mlT0}</span>
+              <span>Fair ${l.fairT0}% vs Model ${l.wp}%</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      document.querySelectorAll('.btn-d-vote').forEach(btn => {
+        btn.addEventListener('click', () => voteReport(g.id, btn.dataset.dTag, btn.dataset.dAct));
+      });
+      document.getElementById('btn-log-price').addEventListener('click', () => logPriceNote(g.id));
+      document.getElementById('btn-export-log').addEventListener('click', exportLogCsv);
+    }
+
+    function renderAuditDrawer() {
+      const weeks = ['ALL', ...Array.from(new Set(state.auditLedger.map(r => r.week)))];
+      const rows = getFilteredAuditRows();
+      const st = computeAuditStats(rows);
+
+      document.getElementById('audit-body').innerHTML = `
+        <!-- Filter Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-audit-src="live" class="audit-src-btn min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-semibold ${state.auditSourceFilter === 'live' ? 'bg-blue-600 text-white' : 'subtle t2'}">Live ESPN Only</button>
+            <button type="button" data-audit-src="all" class="audit-src-btn min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-semibold ${state.auditSourceFilter === 'all' ? 'bg-blue-600 text-white' : 'subtle t2'}">Include Demo</button>
+          </div>
+          <select id="audit-week-select" class="min-h-[34px] px-2.5 py-1 rounded-lg subtle t1 font-mono text-xs focus:outline-none">
+            ${weeks.map(w => `<option value="${w}" ${w === state.auditWeekFilter ? 'selected' : ''}>${w === 'ALL' ? 'All Weeks' : w}</option>`).join('')}
+          </select>
+        </div>
+
+        <!-- 4 Audit KPIs -->
+        <div class="grid grid-cols-2 gap-2.5 tabular-nums">
+          <div class="p-3 rounded-xl subtle">
+            <div class="text-[10px] font-mono t3 uppercase">Conversion (Actual vs Exp)</div>
+            <div class="text-lg font-bold font-mono t1 mt-0.5">${st.graded ? `${st.actualPct.toFixed(0)}%` : '—'}</div>
+            <div class="text-[10px] font-mono t3">${st.graded ? `${st.wins}/${st.graded} won · Exp ${st.expectedPct.toFixed(0)}%` : `${st.open} open window${st.open === 1 ? '' : 's'}`}</div>
+          </div>
+          <div class="p-3 rounded-xl subtle">
+            <div class="text-[10px] font-mono t3 uppercase">Brier Score (Lower = Better)</div>
+            <div class="text-lg font-bold font-mono ${st.brier !== null && st.brier <= 0.19 ? 'text-emerald-500' : 't1'} mt-0.5">${st.brier !== null ? st.brier.toFixed(3) : '—'}</div>
+            <div class="text-[10px] font-mono t3">${st.espnBrier !== null ? `ESPN baseline: ${st.espnBrier.toFixed(3)}` : 'Target < 0.200'}</div>
+          </div>
+          <div class="p-3 rounded-xl subtle">
+            <div class="text-[10px] font-mono t3 uppercase">1-Score / Hedge Rally</div>
+            <div class="text-lg font-bold font-mono text-blue-500 mt-0.5">${st.rallyPct !== null ? `${st.rallyPct.toFixed(0)}%` : '—'}</div>
+            <div class="text-[10px] font-mono t3">Cut to ≤8 pts or ≥45% WP</div>
+          </div>
+          <div class="p-3 rounded-xl subtle">
+            <div class="text-[10px] font-mono t3 uppercase">Calibration Gap</div>
+            <div class="text-lg font-bold font-mono t1 mt-0.5">${st.graded ? `${(st.actualPct - st.expectedPct) >= 0 ? '+' : ''}${(st.actualPct - st.expectedPct).toFixed(1)}%` : '—'}</div>
+            <div class="text-[10px] font-mono t3">${st.graded ? ((st.actualPct - st.expectedPct) >= -4 ? 'Well calibrated' : 'Running hot') : 'Awaiting finals'}</div>
+          </div>
+        </div>
+
+        <!-- Export & Share Actions -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-copy-audit" type="button" class="flex-1 min-h-[38px] px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition">Copy Weekly Report</button>
+          <button id="btn-export-audit" type="button" class="min-h-[38px] px-3 py-1.5 rounded-lg subtle hover:border-blue-500 t1 font-semibold text-xs transition">Export CSV</button>
+        </div>
+
+        <!-- Captured Locked Windows List -->
+        <div class="space-y-2 pt-2 border-t divider">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold t1">Captured Comeback Windows (${rows.length})</span>
+            <span class="text-[10px] font-mono t3">Auto-grades on FINAL</span>
+          </div>
+          ${rows.length ? rows.map(r => {
+            const stCls = r.status === 'WON'
+              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+              : r.status === 'LOST'
+                ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30'
+                : 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30';
+            return `
+              <div class="p-3 rounded-xl subtle space-y-1.5 tabular-nums">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="font-semibold text-xs t1">${r.trailTeam} in ${r.matchup} <span class="font-mono text-[10px] t3 font-normal">· ${r.week}</span></div>
+                  <span class="px-2 py-0.5 rounded border text-[10px] font-mono font-bold ${stCls}">${r.status}</span>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] font-mono t2">
+                  <span>Locked ${r.lockedAt} · Model ${r.entryWpPct}% · V${r.viabilityScore}</span>
+                  <span>Peak ${r.peakWpAfter}% · Best -${Math.max(0, r.minDeficitAfter)}</span>
+                </div>
+                ${r.status === 'OPEN' ? `
+                  <div class="flex items-center gap-1.5 pt-1">
+                    <button type="button" data-grade-id="${r.id}" data-grade-val="WON" class="btn-grade-audit min-h-[30px] px-2.5 py-1 rounded-md bg-emerald-600/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 font-mono text-[10px] font-semibold">Mark Won</button>
+                    <button type="button" data-grade-id="${r.id}" data-grade-val="LOST" class="btn-grade-audit min-h-[30px] px-2.5 py-1 rounded-md bg-rose-600/10 text-rose-700 dark:text-rose-400 border border-rose-500/30 font-mono text-[10px] font-semibold">Mark Lost</button>
+                  </div>
+                ` : (r.finalScore ? `<div class="text-[10px] font-mono t3">Final: ${r.finalScore}</div>` : '')}
+              </div>
+            `;
+          }).join('') : `
+            <div class="p-6 rounded-xl subtle text-center space-y-1.5">
+              <div class="text-xs font-semibold t1">No ${state.auditSourceFilter === 'live' ? 'Live ESPN ' : ''}Locked Windows Yet</div>
+              <p class="text-[11px] t3 leading-relaxed">Turn on <strong>Live Watch</strong> during Sunday games. Whenever an underdog holds above your threshold for 2 consecutive updates with strong Viability, it locks in here and auto-grades at Final.</p>
+            </div>
+          `}
+        </div>
+      `;
+
+      document.querySelectorAll('.audit-src-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          state.auditSourceFilter = b.dataset.auditSrc;
+          renderAuditDrawer();
+        });
+      });
+      const wkSel = document.getElementById('audit-week-select');
+      if (wkSel) wkSel.addEventListener('change', e => { state.auditWeekFilter = e.target.value; renderAuditDrawer(); });
+      document.getElementById('btn-copy-audit').addEventListener('click', copyWeeklyAuditSummary);
+      document.getElementById('btn-export-audit').addEventListener('click', exportAuditCsv);
+      document.querySelectorAll('.btn-grade-audit').forEach(b => {
+        b.addEventListener('click', () => markAuditResult(b.dataset.gradeId, b.dataset.gradeVal));
+      });
+    }
+
+    function setTheme(theme) {
+      state.theme = theme;
+      document.documentElement.classList.toggle('dark', theme === 'dark');
+      document.getElementById('theme-icon').setAttribute('data-lucide', theme === 'dark' ? 'sun' : 'moon');
+      try { localStorage.setItem('comeback_ticker_theme', theme); } catch (e) {}
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function initApp() {
+      try {
+        const saved = localStorage.getItem('comeback_ticker_theme');
+        if (saved === 'light' || saved === 'dark') state.theme = saved;
+      } catch (e) {}
+      setTheme(state.theme);
+      loadPersonalLog();
+      loadAuditLedger();
+      seedFieldReports();
+      seedWpHistory();
+      syncAuditLedger();
+
+      document.getElementById('btn-live-watch').addEventListener('click', () => setLiveWatch(!state.liveWatchActive));
+      document.getElementById('btn-open-audit').addEventListener('click', openAuditDrawer);
+      document.getElementById('btn-close-audit').addEventListener('click', () => closeAuditDrawer(true));
+      document.getElementById('btn-sim-toggle').addEventListener('click', () => toggleSim());
+      document.getElementById('btn-step').addEventListener('click', stepSim);
+      document.getElementById('btn-refresh-espn').addEventListener('click', fetchEspnLive);
+      document.getElementById('btn-test-alert').addEventListener('click', () => { playChime(); showToast('Alert chime active.', 'success'); });
+      document.getElementById('btn-theme').addEventListener('click', () => setTheme(state.theme === 'dark' ? 'light' : 'dark'));
+      document.getElementById('btn-sound').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        document.getElementById('sound-icon').setAttribute('data-lucide', state.soundEnabled ? 'volume-2' : 'volume-x');
+        if (window.lucide) lucide.createIcons();
+      });
+
+      const syncThreshold = val => {
+        state.alertThreshold = parseInt(val, 10);
+        const deskSel = document.getElementById('alert-threshold');
+        const mobSel = document.getElementById('alert-threshold-mobile');
+        if (deskSel) deskSel.value = String(state.alertThreshold);
+        if (mobSel) mobSel.value = String(state.alertThreshold);
+        renderAll();
+        evaluateAlerts(false);
+      };
+      document.getElementById('alert-threshold').addEventListener('change', e => syncThreshold(e.target.value));
+      const mobThreshold = document.getElementById('alert-threshold-mobile');
+      if (mobThreshold) mobThreshold.addEventListener('change', e => syncThreshold(e.target.value));
+
+      document.getElementById('sort-select').addEventListener('change', e => {
+        state.sort = e.target.value;
+        renderTickerRows();
+      });
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filter = btn.dataset.filter;
+          document.querySelectorAll('.filter-btn').forEach(b => {
+            b.className = b.dataset.filter === state.filter
+              ? 'filter-btn min-h-[38px] sm:min-h-0 px-3.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white whitespace-nowrap shrink-0 transition'
+              : 'filter-btn min-h-[38px] sm:min-h-0 px-3.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium subtle t2 hover:t1 whitespace-nowrap shrink-0 transition';
+          });
+          renderTickerRows();
+        });
+      });
+      document.getElementById('btn-alert-inspect').addEventListener('click', () => {
+        if (state.topAlertGameId) openDrawer(state.topAlertGameId);
+      });
+      document.getElementById('btn-close-drawer').addEventListener('click', () => closeDrawer(true));
+      document.getElementById('drawer-backdrop').addEventListener('click', () => {
+        closeDrawer(true);
+        closeAuditDrawer(true);
+      });
+
+      renderAll();
+      evaluateAlerts(false);
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
