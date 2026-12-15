@@ -2359,7 +2359,7 @@
         st.fairCoverPct !== null ? `Vegas-Fair Live Spread Cover: ${st.fairCoverPct.toFixed(0)}%` : '',
         st.rallyPct !== null ? `1-Score / ≥45% WP Hedge Reach: ${st.rallyPct.toFixed(0)}%` : '',
         '',
-        ...rows.map(r => `- [${r.week}] ${r.matchup} (${r.trailTeam} @ ${r.lockedAt}) [${r.betAngle || 'LOCKED'}]: Model ${r.entryWpPct}%${r.espnWpPct != null ? ` vs ESPN ${r.espnWpPct}%` : ''} | FairLine ${r.entryFairSpread != null ? (r.entryFairSpread >= 0 ? '+' : '') + r.entryFairSpread : '—'} | V${r.viabilityScore}${r.referee ? ' | Ref(Shadow): ' + r.referee : ''} | MinDef ${r.minDeficitAfter} | ${r.status}${r.finalScore ? ' (' + r.finalScore + ')' : ''}`)
+        ...rows.map(r => `- [${r.week}] ${r.matchup} (${r.trailTeam} @ ${r.lockedAt}) [${r.betAngle || 'LOCKED'}]: Model ${r.entryWpPct}%${r.espnWpPct != null ? ` vs ESPN ${r.espnWpPct}%` : ''} | FairLine ${r.entryFairSpread != null ? (r.entryFairSpread >= 0 ? '+' : '') + r.entryFairSpread : '—'} | R${r.viabilityScore}${r.optTimingLabel ? ` | 1stOpt ${r.optTimingLabel} @ ${r.optEntryAt} (${r.optWpPct}%)` : ''}${r.referee ? ' | Ref(Shadow): ' + r.referee : ''} | MinDef ${r.minDeficitAfter} | ${r.status}${r.finalScore ? ' (' + r.finalScore + ')' : ''}`)
       ].filter(Boolean).join('\n');
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -3566,7 +3566,7 @@
           }).join('') : `
             <div class="card-box" style="text-align:center;padding:24px 16px;">
               <div class="t1" style="font-weight:600;font-size:12px;">No ${state.auditSourceFilter === 'live' ? 'Live ESPN ' : ''}Locked Windows Yet</div>
-              <p class="t3" style="margin:6px 0 0;font-size:11px;line-height:1.5;">Turn on <strong>Live Watch</strong> during Sunday games. When a trailing team holds above threshold for 2 distinct polls with Viability ≥ 55, it locks here and auto-grades at Final.</p>
+              <p class="t3" style="margin:6px 0 0;font-size:11px;line-height:1.5;">Turn on <strong>Live Watch</strong> during NFL games. When a Fav/Close (≤+2.5) trailing team holds above threshold for 2 distinct polls with Rally Index ≥ 55 (outside Opp Driving), it locks here and auto-grades at Final.</p>
             </div>
           `}
         </div>
