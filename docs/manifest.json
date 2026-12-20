@@ -1,0 +1,17 @@
+{
+  "name": "Comeback Ticker v3.2",
+  "short_name": "Comeback Ticker",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090C11",
+  "theme_color": "#090C11",
+  "description": "Calibrated live NFL comeback probability, Rally Index, Price Edge, and injury scanner.",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,3731 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090C11" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <title>Comeback Ticker v3.2 · Calibrated NFL Comeback Engine &amp; Live Audit</title>
+  <style>
+    :root {
+      --bg-page: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --bg-row-hover: #F8FAFC;
+      --bg-track: #E2E8F0;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text-1: #0F172A;
+      --text-2: #475569;
+      --text-3: #64748B;
+      --blue: #2563EB;
+      --blue-hover: #3B82F6;
+      --blue-soft: rgba(59, 130, 246, 0.12);
+      --blue-border: rgba(59, 130, 246, 0.30);
+      --blue-text: #1D4ED8;
+      --emerald: #059669;
+      --emerald-hover: #10B981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --emerald-border: rgba(16, 185, 129, 0.32);
+      --emerald-text: #047857;
+      --amber: #D97706;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.35);
+      --amber-text: #B45309;
+      --rose: #E11D48;
+      --rose-hover: #F43F5E;
+      --rose-soft: rgba(244, 63, 94, 0.12);
+      --rose-border: rgba(244, 63, 94, 0.32);
+      --rose-text: #BE123C;
+      --purple-soft: rgba(168, 85, 247, 0.14);
+      --purple-border: rgba(168, 85, 247, 0.35);
+      --purple-text: #7E22CE;
+      --sky-soft: rgba(14, 165, 233, 0.14);
+      --sky-border: rgba(14, 165, 233, 0.35);
+      --sky-text: #0369A1;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-xl: 0 20px 45px rgba(0, 0, 0, 0.35);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    html.dark {
+      --bg-page: #090C11;
+      --bg-surface: #0F141D;
+      --bg-subtle: #161D29;
+      --bg-row-hover: #141B27;
+      --bg-track: #1E293B;
+      --border: #1E293B;
+      --border-strong: #334155;
+      --text-1: #F8FAFC;
+      --text-2: #94A3B8;
+      --text-3: #64748B;
+      --blue-text: #60A5FA;
+      --emerald-text: #34D399;
+      --amber-text: #FBBF24;
+      --rose-text: #FB7185;
+      --purple-text: #D8B4FE;
+      --sky-text: #7DD3FC;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { height: auto; -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-page);
+      color: var(--text-1);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-overflow-scrolling: touch;
+      overflow-x: clip;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    body.drawer-locked { overflow: hidden; }
+    button, select, input {
+      font: inherit;
+      color: inherit;
+      touch-action: manipulation;
+    }
+    button { cursor: pointer; background: none; border: none; padding: 0; }
+    button:active { transform: scale(0.98); }
+    button:focus-visible, select:focus-visible, input:focus-visible, [tabindex="0"]:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    .hidden { display: none !important; }
+    .mono { font-family: var(--font-mono); }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .nowrap { white-space: nowrap; }
+    .t1 { color: var(--text-1); }
+    .t2 { color: var(--text-2); }
+    .t3 { color: var(--text-3); }
+    .surface { background: var(--bg-surface); border: 1px solid var(--border); }
+    .subtle { background: var(--bg-subtle); border: 1px solid var(--border); }
+    .icon { width: 16px; height: 16px; display: inline-block; vertical-align: middle; flex-shrink: 0; }
+    .icon-sm { width: 14px; height: 14px; }
+    .icon-xs { width: 12px; height: 12px; }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .container {
+      width: 100%;
+      max-width: 1152px;
+      margin: 0 auto;
+      padding-left: 12px;
+      padding-right: 12px;
+    }
+    .header-inner {
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--emerald);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      color: var(--text-1);
+    }
+    .feed-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      flex-shrink: 0;
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot-blue { background: #3B82F6; }
+    .dot-emerald { background: #10B981; }
+    .dot-amber { background: #F59E0B; }
+    .dot-rose { background: #F43F5E; }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .live-dot { animation: pulseDot 1.6s infinite; }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 120ms ease, border-color 120ms ease, opacity 120ms ease;
+    }
+    .btn-sm { min-height: 30px; padding: 4px 9px; font-size: 11px; border-radius: 6px; }
+    .btn-xs { min-height: 26px; padding: 3px 8px; font-size: 10px; border-radius: 6px; }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover { background: var(--blue-hover); }
+    .btn-danger { background: var(--rose); color: #fff; }
+    .btn-danger:hover { background: var(--rose-hover); }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-emerald:hover { background: var(--emerald-hover); }
+    .btn-subtle { background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-1); }
+    .btn-subtle:hover { border-color: var(--blue); }
+    .btn-emerald-soft {
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald-text);
+    }
+    .btn-rose-soft {
+      background: var(--rose-soft);
+      border: 1px solid var(--rose-border);
+      color: var(--rose-text);
+    }
+    .btn-icon {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-icon:hover { color: var(--text-1); border-color: var(--border-strong); }
+    .pill-count {
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      color: var(--emerald-text);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .select-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .select-native {
+      background: transparent;
+      border: none;
+      color: var(--text-1);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .select-native option {
+      background: var(--bg-surface);
+      color: var(--text-1);
+    }
+
+    /* Strips */
+    .strip {
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .strip-blue { background: rgba(59, 130, 246, 0.10); }
+    .strip-amber { background: rgba(245, 158, 11, 0.12); }
+    .strip-emerald { background: rgba(16, 185, 129, 0.10); }
+    .strip-inner {
+      padding-top: 9px;
+      padding-bottom: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .strip-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .strip-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-2);
+    }
+
+    /* Main Layout */
+    main {
+      flex: 1;
+      padding-top: 14px;
+      padding-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .controls-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .filter-scroll {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .filter-scroll::-webkit-scrollbar { display: none; }
+    .filter-btn {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      transition: background 120ms ease, color 120ms ease;
+    }
+    .filter-btn:hover { color: var(--text-1); }
+    .filter-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+      font-weight: 600;
+    }
+    .sort-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+    .sort-select-full {
+      width: 100%;
+      min-height: 36px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-1);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .sort-select-full option { background: var(--bg-surface); color: var(--text-1); }
+
+    /* Ticker Table */
+    .board {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .board-head {
+      display: none;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 12px;
+      padding: 10px 16px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-3);
+    }
+    .ticker-row {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 8px 12px;
+      align-items: center;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      border-left: 3px solid transparent;
+      cursor: pointer;
+      transition: background 120ms ease;
+    }
+    .ticker-row:last-child { border-bottom: none; }
+    .ticker-row:hover { background: var(--bg-row-hover); }
+    .row-locked { border-left-color: #10B981; }
+    .row-caution { border-left-color: #F59E0B; }
+    .row-building { border-left-color: #3B82F6; }
+
+    .cell-clock {
+      grid-column: span 12;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .cell-matchup {
+      grid-column: span 6;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .cell-rate {
+      grid-column: span 6;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .cell-angle {
+      grid-column: span 6;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      min-width: 0;
+    }
+    .cell-notes {
+      grid-column: span 6;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .team-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      color: var(--text-2);
+    }
+    .team-line.is-dog { font-weight: 700; color: var(--text-1); }
+    .team-id { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .dog-tag {
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      background: var(--blue-soft);
+      color: var(--blue-text);
+    }
+
+    /* Badges & Chips */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .badge-sm { font-size: 9px; padding: 1px 6px; }
+    .b-emerald { background: var(--emerald-soft); border-color: var(--emerald-border); color: var(--emerald-text); }
+    .b-blue { background: var(--blue-soft); border-color: var(--blue-border); color: var(--blue-text); }
+    .b-amber { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber-text); }
+    .b-rose { background: var(--rose-soft); border-color: var(--rose-border); color: var(--rose-text); }
+    .b-purple { background: var(--purple-soft); border-color: var(--purple-border); color: var(--purple-text); }
+    .b-sky { background: var(--sky-soft); border-color: var(--sky-border); color: var(--sky-text); }
+    .b-neutral { background: var(--bg-subtle); border-color: var(--border); color: var(--text-3); }
+
+    .text-emerald { color: var(--emerald-text); }
+    .text-blue { color: var(--blue-text); }
+    .text-amber { color: var(--amber-text); }
+    .text-rose { color: var(--rose-text); }
+
+    .chip-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 5px 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .chip-vote {
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-weight: 700;
+      background: rgba(148, 163, 184, 0.16);
+      color: inherit;
+      flex-shrink: 0;
+    }
+    .chip-vote:hover { background: rgba(148, 163, 184, 0.3); }
+
+    .spark-wrap { display: none; flex-shrink: 0; }
+    .rate-big { font-size: 18px; font-weight: 700; font-family: var(--font-mono); }
+    .rate-xl { font-size: 28px; font-weight: 700; font-family: var(--font-mono); line-height: 1.1; }
+    .delta-txt { font-size: 11px; font-weight: 600; font-family: var(--font-mono); }
+
+    /* Footer */
+    .app-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--text-3);
+      padding: 2px 4px 10px;
+    }
+    .demo-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Drawers */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(2px);
+    }
+    .drawer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      width: 100%;
+      max-height: 90dvh;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      border-radius: 16px 16px 0 0;
+      box-shadow: var(--shadow-xl);
+      display: flex;
+      flex-direction: column;
+      transition: transform 200ms ease;
+    }
+    .drawer-closed { transform: translateY(100%); pointer-events: none; }
+    .drawer-open { transform: translateY(0); pointer-events: auto; }
+    .drawer-handle {
+      display: flex;
+      justify-content: center;
+      padding: 10px 0 4px;
+      flex-shrink: 0;
+    }
+    .drawer-handle span {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border-strong);
+    }
+    .drawer-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .drawer-title { margin: 0; font-size: 16px; font-weight: 700; color: var(--text-1); }
+    .drawer-sub { margin: 2px 0 0; font-size: 11px; font-family: var(--font-mono); color: var(--text-3); }
+    .drawer-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 16px;
+      padding-bottom: max(18px, env(safe-area-inset-bottom, 18px));
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      font-size: 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .card-box {
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .section-sep { padding-top: 12px; border-top: 1px solid var(--border); }
+    .bar-track {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg-track);
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .fill-emerald { background: #10B981; }
+    .fill-blue { background: #3B82F6; }
+    .fill-amber { background: #F59E0B; }
+
+    .input-field {
+      width: 100%;
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-1);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .input-field:focus { border-color: var(--blue); outline: none; }
+    .field-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: max(16px, env(safe-area-inset-bottom, 16px));
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+      pointer-events: auto;
+    }
+    .toast-info { background: #1E293B; border: 1px solid #334155; }
+    .toast-success { background: #059669; }
+    .toast-warn { background: #D97706; }
+
+    /* Responsive Breakpoints */
+    .desktop-only { display: none; }
+    .mobile-only { display: flex; }
+
+    @media (min-width: 640px) {
+      .container { padding-left: 16px; padding-right: 16px; }
+      .feed-pill { display: inline-flex; }
+      .desktop-only { display: inline-flex; }
+      .mobile-only { display: none; }
+      .strip-inner { flex-direction: row; align-items: center; justify-content: space-between; }
+      .controls-bar { flex-direction: row; align-items: center; justify-content: space-between; }
+      .sort-controls { display: flex; }
+      .sort-select-full { width: auto; }
+      .spark-wrap { display: block; }
+      .app-footer { flex-direction: row; align-items: center; justify-content: space-between; }
+      .field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .toast-wrap { left: auto; right: 16px; align-items: flex-end; }
+    }
+
+    @media (min-width: 768px) {
+      .board-head { display: grid; }
+      .ticker-row { padding: 12px 16px; gap: 12px; }
+      .cell-clock {
+        grid-column: span 2;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 2px;
+      }
+      .cell-matchup { grid-column: span 2; }
+      .cell-rate { grid-column: span 3; justify-content: space-between; }
+      .cell-angle { grid-column: span 2; }
+      .cell-notes { grid-column: span 3; }
+
+      .drawer {
+        left: auto;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        max-width: 460px;
+        max-height: none;
+        border-radius: 0;
+        border-top: none;
+        border-left: 1px solid var(--border);
+      }
+      .drawer.drawer-wide { max-width: 520px; }
+      .drawer-closed { transform: translateX(100%); }
+      .drawer-open { transform: translateX(0); }
+      .drawer-handle { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <span class="brand-title truncate">Comeback Ticker</span>
+        <span id="feed-pill" class="feed-pill">
+          <span id="feed-dot" class="dot dot-blue"></span>
+          <span id="feed-label">Demo Sim</span>
+        </span>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-live-watch" type="button" class="btn btn-primary">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>
+          <span id="live-watch-text">Live Watch</span>
+        </button>
+
+        <button id="btn-open-audit" type="button" class="btn btn-subtle" title="Weekly Performance Audit">
+          <svg class="icon icon-sm text-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+          <span class="desktop-only">Audit</span>
+          <span id="audit-badge" class="pill-count">0</span>
+        </button>
+
+        <div class="select-box desktop-only">
+          <svg class="icon icon-sm text-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <label for="alert-threshold" class="t3" style="font-size:11px;">Ping</label>
+          <select id="alert-threshold" class="select-native mono">
+            <option value="18">≥18%</option>
+            <option value="22" selected>≥22%</option>
+            <option value="25">≥25%</option>
+            <option value="30">≥30%</option>
+            <option value="35">≥35%</option>
+          </select>
+        </div>
+
+        <button id="btn-sound" type="button" class="btn-icon" title="Toggle alert chime" aria-label="Toggle alert chime"></button>
+        <button id="btn-theme" type="button" class="btn-icon" title="Toggle light/dark mode" aria-label="Toggle light/dark mode"></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Live ESPN Watch Status Strip -->
+  <div id="espn-strip" class="hidden strip strip-blue">
+    <div class="container strip-inner">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+        <span id="espn-strip-dot" class="dot dot-emerald live-dot"></span>
+        <span id="espn-status-msg" class="t1" style="font-weight:500;">Connecting to ESPN live NFL scoreboard...</span>
+      </div>
+      <div class="strip-meta">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span id="watch-last-sync">Last: —</span>
+          <span>·</span>
+          <span id="watch-countdown">Next: 30s</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <button id="btn-notify-toggle" type="button" class="btn btn-sm btn-subtle" title="Enable browser push notifications for Locked spots">Notify: Off</button>
+          <button id="btn-wakelock-toggle" type="button" class="btn btn-sm btn-subtle" title="Keep mobile/desktop screen awake during Live Watch">Awake: Off</button>
+          <button id="btn-refresh-espn" type="button" class="btn btn-sm btn-subtle">Refresh</button>
+          <button id="btn-test-alert" type="button" class="btn btn-sm btn-emerald-soft">Test Chime</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Comeback Alert Strip -->
+  <div id="alert-banner" class="hidden strip strip-emerald">
+    <div class="container strip-row" style="padding-top:9px;padding-bottom:9px;">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+        <span class="badge" style="background:var(--emerald);border-color:var(--emerald);color:#fff;">LOCKED</span>
+        <span id="alert-banner-text" class="t1 truncate" style="font-weight:500;"></span>
+      </div>
+      <button id="btn-alert-inspect" type="button" class="btn btn-sm btn-emerald">View Spot →</button>
+    </div>
+  </div>
+
+  <!-- Main Stock-Ticker Board -->
+  <main class="container">
+    <div class="controls-bar">
+      <div class="filter-scroll">
+        <button data-filter="all" type="button" class="filter-btn active">All Active</button>
+        <button data-filter="alert" type="button" class="filter-btn">Locked Spots <span id="alert-count-pill" class="mono" style="margin-left:4px;opacity:0.85;">0</span></button>
+        <button data-filter="ml" type="button" class="filter-btn">High Rally (R75+)</button>
+        <button data-filter="hedge" type="button" class="filter-btn">Rally / Spread</button>
+        <button data-filter="optimal" type="button" class="filter-btn">Optimal Entry</button>
+      </div>
+
+      <div class="sort-controls">
+        <div class="select-box mobile-only" style="justify-content:space-between;">
+          <span class="t3" style="font-size:11px;">Ping</span>
+          <select id="alert-threshold-mobile" class="select-native mono" aria-label="Alert threshold">
+            <option value="18">≥18%</option>
+            <option value="22" selected>≥22%</option>
+            <option value="25">≥25%</option>
+            <option value="30">≥30%</option>
+            <option value="35">≥35%</option>
+          </select>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="t3 desktop-only" style="font-size:12px;">Sort</span>
+          <select id="sort-select" class="sort-select-full" aria-label="Sort games">
+            <option value="wp">Comeback Rate (High → Low)</option>
+            <option value="viability">Rally Index (0–100)</option>
+            <option value="momentum">Momentum Delta (▲)</option>
+            <option value="deficit">Closest Deficit</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="board">
+      <div class="board-head">
+        <div style="grid-column:span 2;">Clock / Situation</div>
+        <div style="grid-column:span 2;">Matchup</div>
+        <div style="grid-column:span 3;">Sustained Rate &amp; Rally Index</div>
+        <div style="grid-column:span 2;">Gate &amp; Timing</div>
+        <div style="grid-column:span 3;text-align:right;">Signals &amp; Notes (Shadow)</div>
+      </div>
+      <div id="ticker-rows"></div>
+    </div>
+
+    <footer class="app-footer">
+      <span>v3.2 · Fav/Close (≤+2.5) &amp; Opp-Drive gated · Objective Rally Index vs. Price Edge · Live Injury Scanner · 2-Way Power Devig LLV.</span>
+      <div class="demo-controls">
+        <span class="mono" style="opacity:0.85;">Pre-Game Demo:</span>
+        <button id="btn-sim-toggle" type="button" class="btn btn-sm btn-subtle"></button>
+        <button id="btn-step" type="button" class="btn btn-sm btn-subtle mono">Step +1</button>
+        <span class="desktop-only mono" style="opacity:0.75;">· 15m note decay</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Game Inspector Sheet -->
+  <div id="drawer-backdrop" class="hidden backdrop"></div>
+  <aside id="game-drawer" class="drawer drawer-closed" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer-handle"><span></span></div>
+    <div class="drawer-head">
+      <div style="min-width:0;">
+        <h2 id="drawer-title" class="drawer-title truncate">Matchup</h2>
+        <p id="drawer-sub" class="drawer-sub truncate"></p>
+      </div>
+      <button id="btn-close-drawer" type="button" class="btn-icon" aria-label="Close game details">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+
+  <!-- Weekly Performance Audit Sheet -->
+  <aside id="audit-drawer" class="drawer drawer-wide drawer-closed" role="dialog" aria-modal="true" aria-labelledby="audit-title">
+    <div class="drawer-handle"><span></span></div>
+    <div class="drawer-head">
+      <div style="min-width:0;">
+        <h2 id="audit-title" class="drawer-title truncate">Weekly Performance Audit</h2>
+        <p id="audit-sub" class="drawer-sub truncate">Auto-captured locked windows · Brier, fair spread &amp; LLV</p>
+      </div>
+      <button id="btn-close-audit" type="button" class="btn-icon" aria-label="Close audit">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="audit-body" class="drawer-body"></div>
+  </aside>
+
+  <div id="toast-container" class="toast-wrap" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    // =========================================================================
+    // ICONS (Zero External CDN)
+    // =========================================================================
+    const ICONS = {
+      sun: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>',
+      moon: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+      volOn: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+      volOff: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>',
+      play: '<svg class="icon icon-xs text-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>',
+      pause: '<svg class="icon icon-xs text-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>'
+    };
+
+    // =========================================================================
+    // ENGINE CONSTANTS & PRIORS (Policy v3.2 — Shadow Mode Governance)
+    // =========================================================================
+    const NFL_DIVISIONS = {
+      BUF: 'AFCE', MIA: 'AFCE', NWE: 'AFCE', NYJ: 'AFCE',
+      BAL: 'AFCN', CIN: 'AFCN', CLE: 'AFCN', PIT: 'AFCN',
+      HOU: 'AFCS', IND: 'AFCS', JAX: 'AFCS', TEN: 'AFCS',
+      DEN: 'AFCW', KAN: 'AFCW', LAC: 'AFCW', LVR: 'AFCW',
+      DAL: 'NFCE', NYG: 'NFCE', PHI: 'NFCE', WAS: 'NFCE',
+      CHI: 'NFCN', DET: 'NFCN', GNB: 'NFCN', MIN: 'NFCN',
+      ATL: 'NFCS', CAR: 'NFCS', NOR: 'NFCS', TAM: 'NFCS',
+      ARI: 'NFCW', LAR: 'NFCW', SFO: 'NFCW', SEA: 'NFCW'
+    };
+
+    const NFL_INDOOR_HOME = {
+      DET: true, MIN: true, NOR: true, ATL: true, IND: true,
+      DAL: true, HOU: true, ARI: true, LAR: true, LAC: true, LVR: true
+    };
+
+    // SYNC:START MODEL_WEIGHTS
+    const MODEL_WEIGHTS = {
+      intercept: +0.0886,
+      neutralBase: +0.8539,
+      livePossDelta: +0.6671,
+      yppDiff: +0.0365,
+      toUnlucky: -0.0375,
+      toGated: +0.0502,
+      homeDog: +0.1130,
+      adverseWx: -0.0187,
+      divGame: +0.2268,
+      sacks4Plus: -0.0724,
+      qbDropoffGuard: +1.6500
+    };
+    // SYNC:END MODEL_WEIGHTS
+
+    // Shadow-Mode Reference Only (synced from audit/model_export_v3_2.json; K=30 shrinkage; 0% WP/Viability weight)
+    // SYNC:START REFEREE_SHADOW_RESIDUAL
+    const REFEREE_SHADOW_RESIDUAL = {
+      'Adrian Hill': +0.0676, 'Tra Blake': +0.0536, 'Brad Rogers': +0.0533, 'Alex Moore': +0.0503,
+      'Bill Vinovich': +0.0463, 'Shawn Smith': +0.0370, 'Shawn Hochuli': +0.0316, 'John Hussey': +0.0040,
+      'Brad Allen': -0.0145, 'Scott Novak': -0.0204, 'Clete Blakeman': -0.0220, 'Carl Cheffers': -0.0276,
+      'Ronald Torbert': -0.0305, 'Craig Wrolstad': -0.0364, 'Alan Eck': -0.0663, 'Alex Kemp': -0.0677,
+      'Land Clark': -0.0690, 'Clay Martin': -0.0701
+    };
+    // SYNC:END REFEREE_SHADOW_RESIDUAL
+
+    // Strictly Causal Empirical Bayes Shrunk QB Passing EPA/dropback (K=300 prior toward -0.02, 0.55x seasonal decay;
+    // synced directly from audit/model_export_v3_2.json on 2024–2026 Week 14 nflverse play-by-play)
+    // SYNC:START QB_SHRINK_EPA
+    const QB_SHRINK_EPA = {
+      'B.Purdy': +0.1592, 'Brock Purdy': +0.1592,
+      'J.Goff': +0.1382, 'Jared Goff': +0.1382,
+      'J.Burrow': +0.1153, 'Joe Burrow': +0.1153,
+      'J.Love': +0.1092, 'Jordan Love': +0.1092,
+      'J.Allen': +0.1082, 'Josh Allen': +0.1082,
+      'L.Jackson': +0.1082, 'Lamar Jackson': +0.1082,
+      'D.Prescott': +0.1016, 'Dak Prescott': +0.1016,
+      'P.Mahomes': +0.0905, 'Patrick Mahomes': +0.0905,
+      'M.Stafford': +0.0888, 'Matthew Stafford': +0.0888,
+      'D.Maye': +0.0766, 'Drake Maye': +0.0766,
+      'T.Lawrence': +0.0614, 'Trevor Lawrence': +0.0614,
+      'K.Cousins': +0.0546, 'Kirk Cousins': +0.0546,
+      'C.Williams': +0.0447, 'Caleb Williams': +0.0447,
+      'S.Darnold': +0.0431, 'Sam Darnold': +0.0431,
+      'C.Stroud': +0.0398, 'C.J. Stroud': +0.0398,
+      'B.Nix': +0.0316, 'Bo Nix': +0.0316,
+      'T.Tagovailoa': +0.0303, 'Tua Tagovailoa': +0.0303,
+      'D.Lock': +0.0286, 'Drew Lock': +0.0286,
+      'J.Dart': +0.0286, 'Jaxson Dart': +0.0286,
+      'M.Jones': +0.0255, 'Mac Jones': +0.0255,
+      'J.Hurts': +0.0254, 'Jalen Hurts': +0.0254,
+      'M.Mariota': +0.0172, 'Marcus Mariota': +0.0172,
+      'D.Carr': +0.0143, 'Derek Carr': +0.0143,
+      'B.Young': +0.0135, 'Bryce Young': +0.0135,
+      'B.Mayfield': +0.0097, 'Baker Mayfield': +0.0097,
+      'M.Rudolph': +0.0080, 'Mason Rudolph': +0.0080,
+      'K.Murray': +0.0055, 'Kyler Murray': +0.0055,
+      'G.Smith': -0.0005, 'Geno Smith': -0.0005,
+      'T.Shough': -0.0020, 'Tyler Shough': -0.0020,
+      'J.Daniels': -0.0097, 'Jayden Daniels': -0.0097,
+      "A.O'Connell": -0.0136,
+      'J.Brissett': -0.0136, 'Jacoby Brissett': -0.0136,
+      'T.Huntley': -0.0137, 'Tyler Huntley': -0.0137,
+      'C.Keenum': -0.0138, 'Case Keenum': -0.0138,
+      'K.Slovis': -0.0179, 'Kedon Slovis': -0.0179,
+      'M.Willis': -0.0181, 'Malik Willis': -0.0181,
+      'A.Rodgers': -0.0206, 'Aaron Rodgers': -0.0206,
+      'J.McCarthy': -0.0238, 'J.J. McCarthy': -0.0238,
+      'Q.Ewers': -0.0240, 'Quinn Ewers': -0.0240,
+      'R.Wilson': -0.0246, 'Russell Wilson': -0.0246,
+      'G.Minshew': -0.0248, 'Gardner Minshew': -0.0248,
+      'D.Watson': -0.0253, 'Deshaun Watson': -0.0253,
+      'T.Bagent': -0.0258, 'Tyson Bagent': -0.0258,
+      'J.Herbert': -0.0259, 'Justin Herbert': -0.0259,
+      'S.Sanders': -0.0266, 'Shedeur Sanders': -0.0266,
+      'A.Richardson': -0.0269, 'Anthony Richardson': -0.0269,
+      'T.Taylor': -0.0289, 'Tyrod Taylor': -0.0289,
+      'J.Fields': -0.0290, 'Justin Fields': -0.0290,
+      'P.Rivers': -0.0297, 'Philip Rivers': -0.0297,
+      'M.Penix': -0.0323, 'Michael Penix': -0.0323, 'Michael Penix Jr.': -0.0323,
+      'J.Flacco': -0.0359, 'Joe Flacco': -0.0359,
+      'F.Mendoza': -0.0380, 'Fernando Mendoza': -0.0380,
+      'D.Mills': -0.0393, 'Davis Mills': -0.0393,
+      'J.Winston': -0.0394, 'Jameis Winston': -0.0394,
+      'C.Wentz': -0.0410, 'Carson Wentz': -0.0410,
+      'K.Pickett': -0.0466, 'Kenny Pickett': -0.0466,
+      'A.Dalton': -0.0473, 'Andy Dalton': -0.0473,
+      'D.Uiagalelei': -0.0505, 'DJ Uiagalelei': -0.0505,
+      'S.Rattler': -0.0508, 'Spencer Rattler': -0.0508,
+      'T.McKee': -0.0509, 'Tanner McKee': -0.0509,
+      'J.Johnson': -0.0535, 'Josh Johnson': -0.0535,
+      'D.Jones': -0.0546, 'Daniel Jones': -0.0546,
+      'W.Levis': -0.0558, 'Will Levis': -0.0558,
+      'C.Ward': -0.0566, 'Cam Ward': -0.0566,
+      'T.DeVito': -0.0566, 'Tommy DeVito': -0.0566,
+      'J.Milton': -0.0584, 'Joe Milton': -0.0584,
+      'J.Browning': -0.0602, 'Jake Browning': -0.0602,
+      'D.Gabriel': -0.0626, 'Dillon Gabriel': -0.0626,
+      'T.Lance': -0.0738, 'Trey Lance': -0.0738,
+      'J.Fagnano': -0.0821, 'Joe Fagnano': -0.0821,
+      'M.Brosmer': -0.0890, 'Max Brosmer': -0.0890,
+      'C.Rush': -0.0904, 'Cooper Rush': -0.0904,
+      'B.Cook': -0.0921, 'Brady Cook': -0.0921,
+      'K.McCord': -0.0975, 'Kyle McCord': -0.0975
+    };
+    // SYNC:END QB_SHRINK_EPA
+
+    const TEAM_STARTER_QB = {
+      KAN: 'Patrick Mahomes', BUF: 'Josh Allen', BAL: 'Lamar Jackson', CIN: 'Joe Burrow',
+      LAR: 'Matthew Stafford', PHI: 'Jalen Hurts', LAC: 'Justin Herbert', DEN: 'Bo Nix',
+      HOU: 'C.J. Stroud', DET: 'Jared Goff', TAM: 'Baker Mayfield', GNB: 'Jordan Love',
+      WAS: 'Jayden Daniels', SFO: 'Brock Purdy', DAL: 'Dak Prescott', NYJ: 'Geno Smith',
+      PIT: 'Aaron Rodgers', MIN: 'Kirk Cousins', CAR: 'Bryce Young', LVR: 'Fernando Mendoza',
+      NWE: 'Drake Maye', CHI: 'Caleb Williams', JAX: 'Trevor Lawrence', SEA: 'Sam Darnold',
+      NOR: 'Tyler Shough', ATL: 'Michael Penix', TEN: 'Cam Ward', CLE: 'Shedeur Sanders',
+      IND: 'Anthony Richardson', MIA: 'Malik Willis', NYG: 'J.J. McCarthy', ARI: 'Gardner Minshew'
+    };
+
+    // Objective Causal Team Rally Priors (1.0–10.0, synced from audit/model_export_v3_2.json on 2024–2026 nflverse PBP;
+    // replaces subjective TEAM_COMEBACK_CAPACITY with shrunk Pass EPA, 20+ yd Explosive Rate, and Sack Avoidance)
+    // SYNC:START TEAM_RALLY_PRIORS
+    const TEAM_RALLY_PRIORS = {
+      SFO: { passEpa: 9.01, explosive: 6.72, passPro: 8.26, index: 8.14 },
+      GNB: { passEpa: 8.51, explosive: 7.43, passPro: 7.99, index: 8.06 },
+      DET: { passEpa: 9.02, explosive: 6.83, passPro: 7.69, index: 8.03 },
+      BUF: { passEpa: 8.61, explosive: 7.03, passPro: 7.84, index: 7.94 },
+      LAR: { passEpa: 8.19, explosive: 6.32, passPro: 8.45, index: 7.69 },
+      DAL: { passEpa: 8.14, explosive: 6.00, passPro: 8.49, index: 7.59 },
+      JAX: { passEpa: 7.80, explosive: 6.66, passPro: 7.77, index: 7.45 },
+      KAN: { passEpa: 8.07, explosive: 5.91, passPro: 7.87, index: 7.37 },
+      CIN: { passEpa: 8.13, explosive: 5.66, passPro: 7.79, index: 7.30 },
+      DEN: { passEpa: 7.39, explosive: 5.73, passPro: 8.83, index: 7.25 },
+      CHI: { passEpa: 7.43, explosive: 6.45, passPro: 7.62, index: 7.18 },
+      SEA: { passEpa: 7.82, explosive: 6.32, passPro: 6.80, index: 7.12 },
+      BAL: { passEpa: 7.52, explosive: 6.48, passPro: 6.87, index: 7.05 },
+      HOU: { passEpa: 7.43, explosive: 5.95, passPro: 7.53, index: 7.01 },
+      NWE: { passEpa: 7.53, explosive: 6.83, passPro: 5.74, index: 6.87 },
+      CAR: { passEpa: 7.10, explosive: 5.93, passPro: 7.06, index: 6.74 },
+      WAS: { passEpa: 7.08, explosive: 6.11, passPro: 6.86, index: 6.73 },
+      ATL: { passEpa: 6.28, explosive: 6.09, passPro: 8.07, index: 6.67 },
+      PIT: { passEpa: 6.76, explosive: 5.91, passPro: 7.00, index: 6.56 },
+      TAM: { passEpa: 6.81, explosive: 5.72, passPro: 6.44, index: 6.39 },
+      NYG: { passEpa: 6.80, explosive: 5.85, passPro: 6.28, index: 6.38 },
+      IND: { passEpa: 6.17, explosive: 5.44, passPro: 7.59, index: 6.31 },
+      LVR: { passEpa: 6.73, explosive: 5.65, passPro: 6.18, index: 6.27 },
+      ARI: { passEpa: 6.73, explosive: 5.06, passPro: 6.81, index: 6.25 },
+      PHI: { passEpa: 6.71, explosive: 5.46, passPro: 6.13, index: 6.19 },
+      NOR: { passEpa: 6.58, explosive: 5.00, passPro: 6.87, index: 6.18 },
+      MIA: { passEpa: 6.40, explosive: 5.47, passPro: 6.33, index: 6.10 },
+      NYJ: { passEpa: 6.59, explosive: 5.41, passPro: 6.03, index: 6.10 },
+      MIN: { passEpa: 6.24, explosive: 5.94, passPro: 5.94, index: 6.08 },
+      TEN: { passEpa: 5.91, explosive: 5.17, passPro: 6.65, index: 5.87 },
+      LAC: { passEpa: 6.20, explosive: 5.46, passPro: 5.19, index: 5.73 },
+      CLE: { passEpa: 5.81, explosive: 5.24, passPro: 5.56, index: 5.58 }
+    };
+    // SYNC:END TEAM_RALLY_PRIORS
+
+    const FIELD_TAGS = [
+      { id: 'prevent',        label: 'Soft Prevent Shell', short: 'Prevent Shell', dir: 'pos', desc: 'Leading defense playing deep cushion (Shadow)' },
+      { id: 'rush_gassed',    label: 'Pass Rush Gassed',   short: 'Rush Gassed',   dir: 'pos', desc: 'Front four fatigued; clean pockets (Shadow)' },
+      { id: 'db_limping',     label: 'DB Limping',         short: 'DB Limping',    dir: 'pos', desc: 'Key defender hobbled before report (Shadow)' },
+      { id: 'tempo_surge',    label: 'No-Huddle Tempo',    short: 'No-Huddle',     dir: 'pos', desc: 'Trailing offense speeding up snaps (Shadow)' },
+      { id: 'oline_collapse', label: 'O-Line Collapsing',  short: 'O-Line Hurt',   dir: 'neg', desc: 'Free rushers overwhelming protection (Caution)' },
+      { id: 'qb_rattled',     label: 'QB Rattled',         short: 'QB Rattled',    dir: 'neg', desc: 'High throws / bailing from pockets (Caution)' },
+      { id: 'weather_spike',  label: 'Wind / Weather',     short: 'Wind / Rain',   dir: 'neg', desc: 'Outdoor gusts or heavy rain hurting passing (Caution)' },
+      { id: 'run_drain',      label: 'Run Clock Drain',    short: 'Run Drain',     dir: 'neg', desc: 'Leading team dominating run downs (Caution)' }
+    ];
+
+    const FIELD_TTL_MS = 15 * 60 * 1000;
+    const VOTE_COOLDOWN_MS = 10 * 60 * 1000;
+    const SUMMARY_TTL_MS = 60 * 1000;
+    const SESSION_TTL_MS = 6 * 60 * 60 * 1000;
+
+    // =========================================================================
+    // SAFETY & FORMATTING HELPERS
+    // =========================================================================
+    function escHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function csvEscape(val) {
+      let s = String(val ?? '');
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
+    function normalizeAbbr(abbr) {
+      const key = String(abbr || '').toUpperCase().trim();
+      const map = { KC: 'KAN', LV: 'LVR', SF: 'SFO', GB: 'GNB', TB: 'TAM', NO: 'NOR', NE: 'NWE', WSH: 'WAS', LA: 'LAR', JAC: 'JAX' };
+      return map[key] || key;
+    }
+
+    function isDivisionalGame(awayAbbr, homeAbbr) {
+      const d1 = NFL_DIVISIONS[awayAbbr];
+      const d2 = NFL_DIVISIONS[homeAbbr];
+      return Boolean(d1 && d2 && d1 === d2);
+    }
+
+    function resolveQbEpa(qbName, teamAbbr) {
+      const name = (qbName || TEAM_STARTER_QB[teamAbbr] || '').trim();
+      if (!name) return -0.025;
+      if (typeof QB_SHRINK_EPA[name] === 'number') return QB_SHRINK_EPA[name];
+      const cleaned = name.replace(/\s+(Jr\.?|Sr\.?|II|III|IV)$/i, '').trim();
+      if (typeof QB_SHRINK_EPA[cleaned] === 'number') return QB_SHRINK_EPA[cleaned];
+      const parts = cleaned.split(/\s+/);
+      if (parts.length >= 2) {
+        const shortKey = `${parts[0][0]}.${parts[parts.length - 1]}`;
+        if (typeof QB_SHRINK_EPA[shortKey] === 'number') return QB_SHRINK_EPA[shortKey];
+      }
+      return -0.04; // Unlisted backup QB prior
+    }
+
+    function formatClock(sec) {
+      const s = Math.max(0, Math.floor(Number(sec) || 0));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}:${r < 10 ? '0' : ''}${r}`;
+    }
+
+    function formatSituation(g) {
+      if (g.gameState === 'pre') return g.kickoffLabel || 'Scheduled';
+      if (g.finished || g.gameState === 'post') return 'Completed';
+      if (g.isHalftime) return 'Halftime Break';
+      if (g.isEndPeriod) return g.isOT ? 'End of OT' : `End of Q${g.qtr}`;
+      if (g.situationText) return g.situationText;
+      if (g.possession === null) return 'Ball Change / Break';
+      const ord = g.down === 1 ? '1st' : g.down === 2 ? '2nd' : g.down === 3 ? '3rd' : '4th';
+      const spot = g.yardline100 === 50 ? 'Midfield' : g.yardline100 < 50 ? `Opp ${g.yardline100}` : `Own ${100 - g.yardline100}`;
+      return `${ord} & ${g.ydstogo} · ${spot}`;
+    }
+
+    // Acklam inverse normal CDF for Vegas fair live spread estimation
+    function normPpf(p) {
+      const pp = Math.min(0.999999, Math.max(0.000001, p));
+      const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239];
+      const b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572];
+      const c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+      const d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+      const plow = 0.02425, phigh = 1 - plow;
+      if (pp < plow) {
+        const q = Math.sqrt(-2 * Math.log(pp));
+        return (((((c[0]*q + c[1])*q + c[2])*q + c[3])*q + c[4])*q + c[5]) / ((((d[0]*q + d[1])*q + d[2])*q + d[3])*q + 1);
+      }
+      if (pp <= phigh) {
+        const q = pp - 0.5, r = q * q;
+        return (((((a[0]*r + a[1])*r + a[2])*r + a[3])*r + a[4])*r + a[5])*q / (((((b[0]*r + b[1])*r + b[2])*r + b[3])*r + b[4])*r + 1);
+      }
+      const q = Math.sqrt(-2 * Math.log(1 - pp));
+      return -(((((c[0]*q + c[1])*q + c[2])*q + c[3])*q + c[4])*q + c[5]) / ((((d[0]*q + d[1])*q + d[2])*q + d[3])*q + 1);
+    }
+
+    function vegasFairLiveSpread(wpPct, secRem) {
+      const timeRemFrac = Math.max(0.025, secRem / 3600);
+      const sigmaRem = 13.45 * Math.sqrt(timeRemFrac);
+      const p = Math.min(0.98, Math.max(0.02, wpPct / 100));
+      return Number((-sigmaRem * normPpf(p)).toFixed(1));
+    }
+
+    function americanToImplied(ml) {
+      if (ml > 0) return 100 / (ml + 100);
+      return Math.abs(ml) / (Math.abs(ml) + 100);
+    }
+
+    function isValidAmericanOdds(ml) {
+      return Number.isFinite(ml) && (ml >= 100 || ml <= -100);
+    }
+
+    function devigPower(sideML, oppML) {
+      const q1 = americanToImplied(sideML);
+      const q2 = americanToImplied(oppML);
+      if (q1 + q2 <= 1.0001) return q1 / (q1 + q2);
+      let lo = 1.0, hi = 4.0;
+      for (let i = 0; i < 40; i++) {
+        const mid = (lo + hi) / 2;
+        if (Math.pow(q1, mid) + Math.pow(q2, mid) > 1) lo = mid; else hi = mid;
+      }
+      return Math.pow(q1, (lo + hi) / 2);
+    }
+
+    function estimateFairSingleSide(sideML, assumedHold = 0.06) {
+      const q1 = americanToImplied(sideML);
+      const q2 = Math.max(0.03, Math.min(0.97, 1 + assumedHold - q1));
+      const oppML = q2 >= 0.5 ? -Math.round((q2 / (1 - q2)) * 100) : Math.round(((1 - q2) / q2) * 100);
+      return devigPower(sideML, oppML);
+    }
+
+    function probToAmericanML(prob) {
+      const p = Math.min(0.98, Math.max(0.02, Number(prob) || 0.5));
+      if (p >= 0.5) return -Math.round((p / (1 - p)) * 100);
+      return Math.round(((1 - p) / p) * 100);
+    }
+
+    function americanToDecimal(ml) {
+      return ml > 0 ? (1 + ml / 100) : (1 + 100 / Math.abs(ml));
+    }
+
+    // Price Edge engine: cleanly separates "Is the sportsbook mispricing this?" from Rally Index
+    function computePriceEdge(modelWpPct, sideML, oppML = null) {
+      if (!isValidAmericanOdds(sideML)) return null;
+      const hasOpp = oppML !== null && isValidAmericanOdds(oppML);
+      const fairProb = hasOpp ? devigPower(sideML, oppML) : estimateFairSingleSide(sideML, 0.06);
+      const fairBookPct = Number((fairProb * 100).toFixed(2));
+      const modelProb = Math.min(0.98, Math.max(0.01, modelWpPct / 100));
+      const edgePct = Number((modelWpPct - fairBookPct).toFixed(2));
+      const decOdds = americanToDecimal(sideML);
+      const evPct = Number(((modelProb * decOdds - 1) * 100).toFixed(1));
+      const verdict = evPct >= 3.0 ? 'POSITIVE EV' : (edgePct >= 1.5 ? 'SLIGHT EDGE (VIG TIGHT)' : 'NO PRICE EDGE');
+      return { fairBookPct, edgePct, evPct, devigMode: hasOpp ? '2-way' : 'est-6%', verdict };
+    }
+
+    // Live Hedge / Cashout & Free-Roll Calculator (for Rally / Hedge spots reaching >=45% WP)
+    function computeHedgePlan(entryML, stake, oppLiveML) {
+      const st = Number(stake);
+      if (!isValidAmericanOdds(entryML) || !isValidAmericanOdds(oppLiveML) || !Number.isFinite(st) || st <= 0) {
+        return null;
+      }
+      const entryDec = americanToDecimal(entryML);
+      const oppDec = americanToDecimal(oppLiveML);
+      const totalReturn = st * entryDec;
+      const entryProfit = totalReturn - st;
+      // Equal-profit hedge: H * oppDec = totalReturn => H = totalReturn / oppDec
+      const equalHedgeStake = totalReturn / oppDec;
+      const lockedProfit = totalReturn - st - equalHedgeStake;
+      const lockedRoiPct = (lockedProfit / st) * 100;
+      // Free-roll (break-even if opponent wins): H_free * (oppDec - 1) = st
+      const freeRollStake = st / (oppDec - 1);
+      const freeRollWinProfit = entryProfit - freeRollStake;
+      return {
+        totalReturn: Number(totalReturn.toFixed(2)),
+        equalHedgeStake: Number(equalHedgeStake.toFixed(2)),
+        lockedProfit: Number(lockedProfit.toFixed(2)),
+        lockedRoiPct: Number(lockedRoiPct.toFixed(1)),
+        freeRollStake: Number(freeRollStake.toFixed(2)),
+        freeRollWinProfit: Number(freeRollWinProfit.toFixed(2))
+      };
+    }
+
+    // Adaptive Live Watch polling cadence: 30s Q3/Q4 live, 90s Q1/Q2/halftime, 300s idle
+    function computeAdaptivePollMs(games) {
+      const active = (games || []).filter(g => g.gameState === 'in' && !g.finished);
+      if (!active.length) return 300000;
+      const hasLateGame = active.some(g => g.isOT || g.qtr >= 3);
+      return hasLateGame ? 30000 : 90000;
+    }
+
+    // =========================================================================
+    // ESPN PARSING (Exact yardline100 + Drive-PBP Active QB + Side-Keyed Boxscore)
+    // =========================================================================
+    function parseEspnSpread(oddsDetails, awayAbbr, homeAbbr) {
+      if (!oddsDetails || typeof oddsDetails !== 'string') return 0;
+      if (oddsDetails.toUpperCase() === 'EVEN' || oddsDetails.toUpperCase() === 'PK') return 0;
+      const parts = oddsDetails.trim().split(/\s+/);
+      if (parts.length < 2) return 0;
+      const favAbbr = normalizeAbbr(parts[0]);
+      const val = parseFloat(parts[1]);
+      if (isNaN(val)) return 0;
+      if (favAbbr === awayAbbr) return val;
+      if (favAbbr === homeAbbr) return -val;
+      return 0;
+    }
+
+    function resolveYardsToEndzone(sit, posAbbr) {
+      if (!sit || typeof sit !== 'object') return 50;
+      if (typeof sit.yardsToEndzone === 'number' && sit.yardsToEndzone >= 0 && sit.yardsToEndzone <= 100) {
+        return sit.yardsToEndzone;
+      }
+      if (typeof sit.possessionText === 'string') {
+        const txt = sit.possessionText.trim();
+        if (txt === '50') return 50;
+        const m = txt.match(/^([A-Za-z]{2,4})\s+(\d{1,2})$/);
+        if (m) {
+          const fieldTeam = normalizeAbbr(m[1]);
+          const yd = Math.max(1, Math.min(50, parseInt(m[2], 10)));
+          if (posAbbr) {
+            return fieldTeam === posAbbr ? (100 - yd) : yd;
+          }
+        }
+      }
+      if (typeof sit.yardLine === 'number' && sit.yardLine >= 1 && sit.yardLine <= 99) {
+        if (sit.isRedZone === true) return sit.yardLine > 50 ? (100 - sit.yardLine) : sit.yardLine;
+        return 100 - sit.yardLine;
+      }
+      return 50;
+    }
+
+    function parseRatioPct(str) {
+      if (!str || typeof str !== 'string') return null;
+      const m = str.match(/(\d+)\s*[-/]\s*(\d+)/);
+      if (!m) return null;
+      const num = parseInt(m[1], 10), den = parseInt(m[2], 10);
+      if (!den) return null;
+      return Math.round((num / den) * 100);
+    }
+
+    function extractTeamStat(statsArr, names) {
+      if (!Array.isArray(statsArr)) return null;
+      const found = statsArr.find(s => names.includes(s.name));
+      return found ? found.displayValue : null;
+    }
+
+    function parseWeatherObject(wx) {
+      if (!wx || typeof wx !== 'object') return null;
+      const temp = typeof wx.temperature === 'number' ? wx.temperature : (typeof wx.highTemperature === 'number' ? wx.highTemperature : null);
+      const cond = String(wx.displayValue || wx.conditionId || '').trim();
+      let wind = typeof wx.windSpeed === 'number' ? wx.windSpeed : null;
+      if (wind === null && cond) {
+        const wm = cond.match(/(\d+)\s*mph/i);
+        if (wm) wind = parseInt(wm[1], 10);
+      }
+      if (temp === null && !cond && wind === null) return null;
+      return { temp, wind, cond };
+    }
+
+    function extractActiveQbFromSummary(summaryData, teamAbbr) {
+      // Priority 1: Most recent passing/sack play from drive play-by-play (immediately catches mid-game QB swaps!)
+      const drivesObj = summaryData && summaryData.drives;
+      if (drivesObj) {
+        const allDrives = [];
+        if (Array.isArray(drivesObj.previous)) allDrives.push(...drivesObj.previous);
+        if (drivesObj.current && typeof drivesObj.current === 'object') allDrives.push(drivesObj.current);
+
+        for (let di = allDrives.length - 1; di >= 0; di--) {
+          const drv = allDrives[di];
+          const dAbbr = normalizeAbbr(drv && drv.team && drv.team.abbreviation);
+          if (dAbbr && dAbbr !== teamAbbr) continue;
+          const plays = Array.isArray(drv && drv.plays) ? drv.plays : [];
+          for (let pi = plays.length - 1; pi >= 0; pi--) {
+            const p = plays[pi];
+            if (!p) continue;
+            const tText = String((p.type && p.type.text) || '');
+            const pText = String(p.text || '');
+            const isPassOrSack = /pass|sack|interception/i.test(tText) || /\b(?:pass|sacked)\b/i.test(pText);
+            if (!isPassOrSack) continue;
+            // Check structured participants first
+            if (Array.isArray(p.participants)) {
+              const passer = p.participants.find(pt => pt && (/passer/i.test(String(pt.type || '')) || (pt.athlete && pt.athlete.position && pt.athlete.position.abbreviation === 'QB')));
+              if (passer && passer.athlete && (passer.athlete.displayName || passer.athlete.shortName)) {
+                return { name: passer.athlete.displayName || passer.athlete.shortName, source: 'drive_pbp' };
+              }
+            }
+            // Fallback: parse passer from play text ("M.Trubisky pass short right..." or "M.Trubisky sacked...")
+            const pm = pText.match(/(?:^|\)\s*)([A-Z]\.[A-Za-z'\-]+(?:\s+(?:Jr\.?|Sr\.?|II|III|IV))?)\s+(?:pass\b|sacked\b)/);
+            if (pm && pm[1]) {
+              return { name: pm[1].trim(), source: 'drive_pbp' };
+            }
+          }
+        }
+      }
+
+      // Priority 2: boxscore.players passing table fallback (catches pregame backup starters)
+      const playerBlocks = (summaryData && summaryData.boxscore && summaryData.boxscore.players) || [];
+      for (const pb of playerBlocks) {
+        const abbr = normalizeAbbr(pb && pb.team && pb.team.abbreviation);
+        if (abbr !== teamAbbr) continue;
+        const passCat = (pb.statistics || []).find(s => s.name === 'passing');
+        const athletes = (passCat && passCat.athletes) || [];
+        let bestName = null, bestAtt = -1;
+        athletes.forEach(a => {
+          const disp = a.athlete && (a.athlete.displayName || a.athlete.shortName);
+          const cAtt = (a.stats && a.stats[0]) || '';
+          const m = String(cAtt).match(/(\d+)\s*[/\-]\s*(\d+)/);
+          const att = m ? parseInt(m[2], 10) : 0;
+          if (disp && att > bestAtt) {
+            bestAtt = att;
+            bestName = disp;
+          }
+        });
+        if (bestName) return { name: bestName, source: 'boxscore' };
+      }
+      return null;
+    }
+
+    const LIVE_INJURY_RE = /\b(?:was\s+injured|injured\s+(?:on|during)\s+the\s+play|injury\s+timeout|questionable\s+to\s+return|doubtful\s+to\s+return|ruled\s+out|will\s+not\s+return|evaluated\s+for\s+a\s+concussion|concussion\s+protocol|headed\s+to\s+the\s+(?:locker\s+room|blue\s+tent)|carted\s+off|helped\s+off)\b/i;
+
+    function extractLiveInjuriesFromSummary(summaryData, awayAbbr, homeAbbr) {
+      const drivesObj = summaryData && summaryData.drives;
+      if (!drivesObj) return [];
+      const recentDrives = [];
+      if (Array.isArray(drivesObj.previous)) recentDrives.push(...drivesObj.previous.slice(-3));
+      if (drivesObj.current && typeof drivesObj.current === 'object') recentDrives.push(drivesObj.current);
+
+      const seen = new Set();
+      const injuries = [];
+      let playsScanned = 0;
+
+      for (let di = recentDrives.length - 1; di >= 0 && playsScanned < 24; di--) {
+        const drv = recentDrives[di];
+        const drvTeam = normalizeAbbr(drv && drv.team && drv.team.abbreviation);
+        const plays = Array.isArray(drv && drv.plays) ? drv.plays : [];
+        for (let pi = plays.length - 1; pi >= 0 && playsScanned < 24; pi--) {
+          playsScanned += 1;
+          const p = plays[pi];
+          const pText = String((p && p.text) || '');
+          if (!pText || !LIVE_INJURY_RE.test(pText)) continue;
+
+          let team = null;
+          let player = null;
+          // Standard GSIS/ESPN format: "BUF-J.Allen was injured during the play."
+          const mPrefix = pText.match(/\b([A-Za-z]{2,3})[-–]([A-Z]\.[A-Za-z'\-]+(?:\s+(?:Jr\.?|Sr\.?|II|III|IV))?)\s+(?:was\s+injured|injured|left|headed|carted|helped|is\s+(?:questionable|doubtful|out|being)|ruled\s+out|will\s+not\s+return)/i);
+          if (mPrefix) {
+            team = normalizeAbbr(mPrefix[1]);
+            player = mPrefix[2].trim();
+          } else {
+            const mName = pText.match(/\b([A-Z](?:\.[A-Za-z'\-]+|[a-zA-Z'\-]+\s+[A-Z][a-zA-Z'\-]+)(?:\s+(?:Jr\.?|Sr\.?|II|III|IV))?)\s+(?:was\s+injured|injured\s+(?:on|during)|questionable\s+to\s+return|doubtful\s+to\s+return|ruled\s+out|will\s+not\s+return|headed\s+to\s+the|carted\s+off|helped\s+off)/);
+            if (mName) player = mName[1].trim();
+          }
+
+          if (!team || (team !== awayAbbr && team !== homeAbbr)) {
+            if (drvTeam === awayAbbr || drvTeam === homeAbbr) team = drvTeam;
+            else team = awayAbbr;
+          }
+          if (!player) player = 'Player';
+
+          const status = /ruled\s+out|will\s+not\s+return|carted\s+off/i.test(pText)
+            ? 'OUT'
+            : /concussion/i.test(pText)
+              ? 'CONCUSSION'
+              : /questionable|doubtful/i.test(pText)
+                ? 'QUEST'
+                : 'INJURED';
+
+          const key = `${team}:${player.toLowerCase()}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+
+          const qNum = p && p.period && p.period.number;
+          const clk = p && p.clock && p.clock.displayValue;
+          const clockLabel = qNum ? `${qNum >= 5 ? 'OT' : 'Q' + qNum}${clk ? ' ' + clk : ''}` : '';
+
+          injuries.push({
+            team,
+            player,
+            status,
+            clockLabel,
+            text: pText.slice(0, 140)
+          });
+          if (injuries.length >= 3) return injuries;
+        }
+      }
+      return injuries;
+    }
+
+    function extractTeamBoxObj(statsArr) {
+      if (!Array.isArray(statsArr)) return {};
+      const out = {};
+      const ypp = parseFloat(extractTeamStat(statsArr, ['yardsPerPlay', 'yardsPerPass']));
+      if (!isNaN(ypp)) out.ypp = ypp;
+      const to = parseInt(extractTeamStat(statsArr, ['turnovers']), 10);
+      if (!isNaN(to)) out.turnovers = to;
+      const third = parseRatioPct(extractTeamStat(statsArr, ['thirdDownEff']));
+      if (third !== null) out.thirdPct = third;
+      const rz = parseRatioPct(extractTeamStat(statsArr, ['redZoneAttempts']));
+      if (rz !== null) out.rzPct = rz;
+      const sackStr = extractTeamStat(statsArr, ['sacksYardsLost']);
+      if (sackStr) {
+        const sm = String(sackStr).match(/^(\d+)/);
+        if (sm) out.sacksAllowed = parseInt(sm[1], 10);
+      }
+      return out;
+    }
+
+    // Stores side-keyed stats ({ away, home, espnHomeWpPct }) so lead flips & ties NEVER mismatch!
+    function parseEspnSummaryPayload(summaryData, awayAbbr, homeAbbr) {
+      const out = { liveVerified: true, away: {}, home: {} };
+      const teams = (summaryData && summaryData.boxscore && summaryData.boxscore.teams) || [];
+      teams.forEach(t => {
+        const abbr = normalizeAbbr(t && t.team && t.team.abbreviation);
+        if (abbr === awayAbbr) out.away = extractTeamBoxObj(t.statistics || []);
+        else if (abbr === homeAbbr) out.home = extractTeamBoxObj(t.statistics || []);
+      });
+
+      const awayQb = extractActiveQbFromSummary(summaryData, awayAbbr);
+      const homeQb = extractActiveQbFromSummary(summaryData, homeAbbr);
+      if (awayQb) { out.away.activeQB = awayQb.name; out.away.qbSource = awayQb.source; }
+      if (homeQb) { out.home.activeQB = homeQb.name; out.home.qbSource = homeQb.source; }
+      out.liveInjuries = extractLiveInjuriesFromSummary(summaryData, awayAbbr, homeAbbr);
+
+      const gi = (summaryData && summaryData.gameInfo) || {};
+      const officials = gi.officials || [];
+      const refObj = officials.find(o => o && o.position && (o.position.name === 'Referee' || o.position.displayName === 'Referee'));
+      if (refObj && (refObj.displayName || refObj.fullName)) {
+        out.referee = String(refObj.displayName || refObj.fullName).trim();
+      }
+      if (gi.venue && typeof gi.venue.indoor === 'boolean') out.isIndoor = gi.venue.indoor;
+      const parsedWx = parseWeatherObject(gi.weather);
+      if (parsedWx) {
+        if (parsedWx.temp !== null) out.weatherTemp = parsedWx.temp;
+        if (parsedWx.wind !== null) out.weatherWind = parsedWx.wind;
+        if (parsedWx.cond) out.weatherCond = parsedWx.cond;
+      }
+
+      const wpArr = (summaryData && summaryData.winprobability) || [];
+      if (wpArr.length) {
+        const latest = wpArr[wpArr.length - 1];
+        if (latest && typeof latest.homeWinPercentage === 'number') {
+          out.espnHomeWpPct = Number((latest.homeWinPercentage * 100).toFixed(1));
+        }
+      }
+      return out;
+    }
+
+    function mapEspnEventToGame(ev) {
+      const comp = (ev.competitions && ev.competitions[0]) || {};
+      const competitors = comp.competitors || [];
+      const home = competitors.find(c => c.homeAway === 'home') || { id: 'H', team: { abbreviation: 'HOM' }, score: '0' };
+      const away = competitors.find(c => c.homeAway === 'away') || { id: 'A', team: { abbreviation: 'AWY' }, score: '0' };
+      const awayAbbr = normalizeAbbr((away.team && away.team.abbreviation) || 'AWY');
+      const homeAbbr = normalizeAbbr((home.team && home.team.abbreviation) || 'HOM');
+      const awayScore = parseInt(away.score || '0', 10) || 0;
+      const homeScore = parseInt(home.score || '0', 10) || 0;
+
+      const st = (ev.status && ev.status.type) || {};
+      const gameState = st.state || 'pre';
+      const statusName = st.name || '';
+      const isHalftime = statusName === 'STATUS_HALFTIME';
+      const isEndPeriod = statusName === 'STATUS_END_PERIOD';
+      const rawPeriod = (ev.status && ev.status.period) || 1;
+      const isOT = rawPeriod >= 5;
+      const qtr = isOT ? 5 : Math.min(4, Math.max(1, rawPeriod));
+
+      const clockStr = (ev.status && ev.status.displayClock) || '15:00';
+      const cParts = clockStr.split(':');
+      const clockSec = cParts.length === 2
+        ? (parseInt(cParts[0], 10) || 0) * 60 + (parseInt(cParts[1], 10) || 0)
+        : Math.round(parseFloat(clockStr) || 0);
+
+      const sit = comp.situation || {};
+      const oddsObj = (comp.odds && comp.odds[0]) || {};
+      const pregameSpreadAway = parseEspnSpread(oddsObj.details, awayAbbr, homeAbbr);
+
+      const possId = sit.possession != null ? String(sit.possession) : '';
+      let possession = null;
+      if (gameState === 'in' && possId) {
+        if (possId === String(home.id)) possession = 'home';
+        else if (possId === String(away.id)) possession = 'away';
+      }
+      const posAbbr = possession === 'home' ? homeAbbr : (possession === 'away' ? awayAbbr : null);
+      const yardline100 = resolveYardsToEndzone(sit, posAbbr);
+
+      let kickoffLabel = st.shortDetail || 'Scheduled';
+      if (gameState === 'pre' && ev.date) {
+        try {
+          const dt = new Date(ev.date);
+          kickoffLabel = dt.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+        } catch (e) {}
+      }
+
+      const venueIndoor = (comp.venue && typeof comp.venue.indoor === 'boolean')
+        ? comp.venue.indoor
+        : Boolean(NFL_INDOOR_HOME[homeAbbr]);
+      const sbWx = parseWeatherObject(ev.weather || comp.weather);
+
+      const id = 'espn-' + ev.id;
+      const cachedSummary = state.summaryCache[id] && state.summaryCache[id].data;
+      const boxStats = cachedSummary ? parseEspnSummaryPayload(cachedSummary, awayAbbr, homeAbbr) : null;
+
+      const isIndoor = (boxStats && typeof boxStats.isIndoor === 'boolean') ? boxStats.isIndoor : venueIndoor;
+      const weatherTemp = (boxStats && typeof boxStats.weatherTemp === 'number') ? boxStats.weatherTemp : (sbWx ? sbWx.temp : null);
+      const weatherWind = (boxStats && typeof boxStats.weatherWind === 'number') ? boxStats.weatherWind : (sbWx ? sbWx.wind : null);
+      const weatherCond = (boxStats && boxStats.weatherCond) || (sbWx ? sbWx.cond : (isIndoor ? 'Indoor' : ''));
+
+      return {
+        id,
+        espnId: String(ev.id || ''),
+        gameState,
+        isHalftime,
+        isEndPeriod,
+        isOT,
+        kickoffLabel,
+        away: awayAbbr,
+        home: homeAbbr,
+        awayScore,
+        homeScore,
+        qtr,
+        clockSec,
+        possession,
+        yardline100,
+        down: sit.down || 1,
+        ydstogo: sit.distance || 10,
+        situationText: sit.shortDownDistanceText ? (sit.possessionText ? `${sit.shortDownDistanceText} · ${sit.possessionText}` : sit.shortDownDistanceText) : '',
+        awayTO: typeof sit.awayTimeouts === 'number' ? sit.awayTimeouts : 3,
+        homeTO: typeof sit.homeTimeouts === 'number' ? sit.homeTimeouts : 3,
+        pregameSpreadAway,
+        referee: (boxStats && boxStats.referee) || null,
+        isIndoor,
+        weatherTemp,
+        weatherWind,
+        weatherCond,
+        boxStats,
+        lastPlay: (sit.lastPlay && sit.lastPlay.text) || (gameState === 'pre' ? `Scheduled kickoff: ${kickoffLabel}` : gameState === 'post' ? 'Final score recorded from ESPN.' : 'Live play-by-play active.'),
+        finished: gameState === 'post'
+      };
+    }
+
+    // =========================================================================
+    // DEMO SLATE & APPLICATION STATE
+    // =========================================================================
+    function createInitialSlate() {
+      return [
+        {
+          id: 'sim-lvr-den', gameState: 'in', isOT: false, away: 'LVR', home: 'DEN', awayScore: 20, homeScore: 10,
+          qtr: 4, clockSec: 690, possession: 'away', yardline100: 68, down: 3, ydstogo: 8,
+          awayTO: 2, homeTO: 3, pregameSpreadAway: +5.5, referee: 'Brad Rogers', isIndoor: false, weatherTemp: 46, weatherWind: 8, weatherCond: 'Clear',
+          boxStats: {
+            liveVerified: false, espnHomeWpPct: 21.4, referee: 'Brad Rogers',
+            away: { ypp: 5.1, thirdPct: 33, turnovers: 0, sacksAllowed: 1, activeQB: 'Fernando Mendoza' },
+            home: { ypp: 6.2, thirdPct: 50, rzPct: 33, turnovers: 2, sacksAllowed: 1, activeQB: 'Bo Nix' }
+          },
+          lastPlay: 'LVR rush for 2 yds — DEN defense forcing 3rd & 8 at LVR 32.',
+          finished: false
+        },
+        {
+          id: 'sim-bal-car', gameState: 'in', isOT: false, away: 'BAL', home: 'CAR', awayScore: 13, homeScore: 23,
+          qtr: 3, clockSec: 165, possession: 'home', yardline100: 74, down: 3, ydstogo: 10,
+          awayTO: 3, homeTO: 2, pregameSpreadAway: -7.0, referee: 'Adrian Hill', isIndoor: false, weatherTemp: 58, weatherWind: 6, weatherCond: 'Sunny',
+          boxStats: {
+            liveVerified: false, espnHomeWpPct: 71.0, referee: 'Adrian Hill',
+            away: { ypp: 6.8, thirdPct: 55, rzPct: 25, turnovers: 2, sacksAllowed: 1, activeQB: 'Lamar Jackson' },
+            home: { ypp: 4.9, thirdPct: 38, turnovers: 0, sacksAllowed: 2, activeQB: 'Bryce Young' }
+          },
+          lastPlay: 'CAR held to 3rd & 10 at own 26; BAL set to get ball back.',
+          finished: false
+        },
+        {
+          id: 'sim-cin-lac', gameState: 'in', isOT: false, away: 'CIN', home: 'LAC', awayScore: 17, homeScore: 24,
+          qtr: 4, clockSec: 510, possession: 'away', yardline100: 55, down: 1, ydstogo: 10,
+          awayTO: 2, homeTO: 2, pregameSpreadAway: +1.5, referee: 'Shawn Hochuli', isIndoor: true, weatherTemp: 72, weatherWind: 0, weatherCond: 'Indoor',
+          boxStats: {
+            liveVerified: false, espnHomeWpPct: 75.5, referee: 'Shawn Hochuli',
+            away: { ypp: 6.4, thirdPct: 46, rzPct: 50, turnovers: 1, sacksAllowed: 2, activeQB: 'Joe Burrow' },
+            home: { ypp: 5.7, thirdPct: 42, turnovers: 0, sacksAllowed: 1, activeQB: 'Justin Herbert' }
+          },
+          lastPlay: 'J. Burrow 18-yd strike to J. Chase across midfield (1st & 10).',
+          finished: false
+        },
+        {
+          id: 'sim-nyj-mia', gameState: 'in', isOT: false, away: 'NYJ', home: 'MIA', awayScore: 14, homeScore: 24,
+          qtr: 4, clockSec: 615, possession: 'away', yardline100: 62, down: 2, ydstogo: 6,
+          awayTO: 2, homeTO: 3, pregameSpreadAway: +3.5, referee: 'Clay Martin', isIndoor: false, weatherTemp: 76, weatherWind: 11, weatherCond: 'Partly Cloudy',
+          boxStats: {
+            liveVerified: false, espnHomeWpPct: 85.8, referee: 'Clay Martin',
+            away: { ypp: 4.6, thirdPct: 27, rzPct: 50, turnovers: 2, sacksAllowed: 4, activeQB: 'Geno Smith' },
+            home: { ypp: 5.9, thirdPct: 50, turnovers: 1, sacksAllowed: 1, activeQB: 'Malik Willis' }
+          },
+          lastPlay: 'G. Smith 4-yd checkdown to B. Hall, tackled inbounds.',
+          finished: false
+        },
+        {
+          id: 'sim-kan-buf', gameState: 'in', isOT: false, away: 'KAN', home: 'BUF', awayScore: 16, homeScore: 23,
+          qtr: 3, clockSec: 420, possession: 'home', yardline100: 65, down: 3, ydstogo: 7,
+          awayTO: 3, homeTO: 3, pregameSpreadAway: +2.0, referee: 'Bill Vinovich', isIndoor: false, weatherTemp: 34, weatherWind: 16, weatherCond: 'Cold / Gusty',
+          boxStats: {
+            liveVerified: false, espnHomeWpPct: 71.8, referee: 'Bill Vinovich',
+            away: { ypp: 6.3, thirdPct: 45, rzPct: 33, turnovers: 1, sacksAllowed: 1, activeQB: 'Patrick Mahomes' },
+            home: { ypp: 5.8, thirdPct: 44, turnovers: 0, sacksAllowed: 1, activeQB: 'Josh Allen' }
+          },
+          lastPlay: 'BUF incomplete pass on 2nd down; 3rd & 7 upcoming.',
+          finished: false
+        },
+        {
+          id: 'sim-phi-det', gameState: 'in', isOT: false, away: 'PHI', home: 'DET', awayScore: 10, homeScore: 27,
+          qtr: 4, clockSec: 390, possession: 'away', yardline100: 75, down: 1, ydstogo: 10,
+          awayTO: 2, homeTO: 3, pregameSpreadAway: +3.0, referee: 'Land Clark', isIndoor: true, weatherTemp: 70, weatherWind: 0, weatherCond: 'Indoor',
+          boxStats: {
+            liveVerified: false, espnHomeWpPct: 95.9, referee: 'Land Clark',
+            away: { ypp: 4.1, thirdPct: 25, rzPct: 33, turnovers: 2, sacksAllowed: 3, activeQB: 'Jalen Hurts' },
+            home: { ypp: 6.7, thirdPct: 60, turnovers: 0, sacksAllowed: 0, activeQB: 'Jared Goff' }
+          },
+          lastPlay: 'DET field goal extends lead to 17 points.',
+          finished: false
+        }
+      ];
+    }
+
+    const state = {
+      theme: 'dark',
+      feedMode: 'sim',
+      currentWeekLabel: 'Demo',
+      liveWatchActive: false,
+      liveFetchState: 'idle',
+      liveFetchInFlight: false,
+      liveStale: false,
+      liveErrorMsg: '',
+      liveLatencyMs: null,
+      watchCountdown: 30,
+      pollIntervalMs: 30000,
+      watchPollTimer: null,
+      watchTickTimer: null,
+      notifyEnabled: false,
+      wakeLockActive: false,
+      wakeLockSentinel: null,
+      lastStateSigMap: {},
+      summaryCache: {},       // { [gameId]: { fetchedAt, data } }
+      smoothedWpMap: {},      // { [gameId]: { trailTeam, wpPct, prevBeforeSig, lastSig } }
+      windowState: {},        // { [gameId]: { status, streak, lockedAt, trailTeam, lastCommitSig } }
+      simRunning: false,
+      simTimer: null,
+      filter: 'all',
+      sort: 'wp',
+      alertThreshold: 22,
+      soundEnabled: true,
+      sharedAudioCtx: null,
+      inspectedGameId: null,
+      auditOpen: false,
+      auditWeekFilter: 'ALL',
+      auditSourceFilter: 'live',
+      confirmResetAudit: false,
+      topAlertGameId: null,
+      alertedKeys: {},
+      prevWpMap: {},          // { [gameId]: { trailTeam, wpPct } }
+      wpHistoryMap: {},       // { [gameId]: { trailTeam, points: number[] } }
+      voteCooldownMap: {},    // { [`${gameId}:${tagId}`]: timestamp }
+      games: createInitialSlate(),
+      fieldReports: {},
+      personalLog: [],
+      auditLedger: []
+    };
+
+    function seedFieldReports() {
+      const now = Date.now();
+      state.fieldReports = {
+        'sim-lvr-den': {
+          prevent: { confirms: 3, denies: 0, consecDenies: 0, updatedAt: now - 120000 },
+          rush_gassed: { confirms: 2, denies: 0, consecDenies: 0, updatedAt: now - 180000 }
+        },
+        'sim-bal-car': {
+          tempo_surge: { confirms: 2, denies: 0, consecDenies: 0, updatedAt: now - 90000 }
+        },
+        'sim-cin-lac': {
+          oline_collapse: { confirms: 2, denies: 0, consecDenies: 0, updatedAt: now - 60000 }
+        },
+        'sim-kan-buf': {
+          db_limping: { confirms: 1, denies: 0, consecDenies: 0, updatedAt: now - 150000 }
+        }
+      };
+    }
+
+    function getStateSig(g) {
+      return `${g.qtr}-${g.isOT ? 1 : 0}-${g.clockSec}-${g.awayScore}-${g.homeScore}-${g.possession || 'none'}-${g.yardline100}-${g.down}-${g.ydstogo}-${g.finished ? 1 : 0}`;
+    }
+
+    function getViabilityGrade(score) {
+      if (score >= 82) return { grade: 'A', cls: 'b-emerald' };
+      if (score >= 70) return { grade: 'B+', cls: 'b-emerald' };
+      if (score >= 58) return { grade: 'B', cls: 'b-blue' };
+      if (score >= 45) return { grade: 'C', cls: 'b-amber' };
+      return { grade: 'D', cls: 'b-neutral' };
+    }
+
+    // =========================================================================
+    // CORE POLICY v3.2 EVALUATION (Causal + Shadow Mode + Single-Commit Lock)
+    // commitMode: 'none' | 'poll' | 'enrich'
+    // =========================================================================
+    function evaluateGame(g, commitMode = 'none') {
+      if (commitMode === true) commitMode = 'poll';
+      if (commitMode === false) commitMode = 'none';
+
+      if (g.gameState === 'pre') {
+        const preSpread = g.pregameSpreadAway || 0;
+        const dogSide = preSpread > 0 ? 'away' : 'home';
+        const dogTeam = dogSide === 'away' ? g.away : g.home;
+        const favTeam = dogSide === 'away' ? g.home : g.away;
+        return {
+          trailSide: dogSide, leadSide: dogSide === 'away' ? 'home' : 'away',
+          trailTeam: dogTeam, leadTeam: favTeam, deficit: 0, tied: true, hasPoss: null,
+          wp: 0.5, wpPct: 0, rawWpPct: 0, deltaPct: 0, fairLiveSpread: Math.abs(preSpread), breakEvenML: null,
+          rallyIndex: 0, viabilityScore: 0, viabilityGrade: getViabilityGrade(0), pillars: [],
+          isFavOrClose: true, alertSuppressedByOppDrive: false,
+          windowStatus: 'IDLE', windowStreak: 0, espnTrailWpPct: null, espnEdgePct: null,
+          betAngle: { kind: 'none', label: 'PREGAME', cls: 'b-neutral', note: 'Awaiting kickoff.' },
+          contextMeta: {
+            qbName: TEAM_STARTER_QB[dogTeam] || 'Starter QB', qbSource: 'prior', qbEpa: resolveQbEpa(null, dogTeam),
+            referee: g.referee || null, refRes: 0, isDiv: isDivisionalGame(g.away, g.home),
+            isIndoor: Boolean(g.isIndoor), adverseWx: false, wxText: 'Scheduled'
+          },
+          timing: { label: 'PREGAME', optimal: false, cls: 'b-neutral', note: `Scheduled for ${g.kickoffLabel || 'upcoming kickoff'}.` },
+          reports: getActiveReports(g.id), cautions: [], liveInjuries: [],
+          drivers: [`Scheduled kickoff: ${g.kickoffLabel || 'Upcoming'}`],
+          isAlerting: false, isPregame: true
+        };
+      }
+
+      const tied = g.awayScore === g.homeScore;
+      // When tied, consistently track pregame underdog (or away if even) so side-keyed stats align everywhere
+      const awayTrailing = tied ? ((g.pregameSpreadAway || 0) >= 0) : (g.awayScore < g.homeScore);
+      const trailSide = awayTrailing ? 'away' : 'home';
+      const leadSide = awayTrailing ? 'home' : 'away';
+      const deficit = Math.abs(g.homeScore - g.awayScore);
+      const trailTeam = awayTrailing ? g.away : g.home;
+      const leadTeam = awayTrailing ? g.home : g.away;
+      const hasPoss = g.possession === null ? null : (g.possession === trailSide);
+      const pregameSpreadTrail = awayTrailing ? (g.pregameSpreadAway || 0) : -(g.pregameSpreadAway || 0);
+      const trailTO = awayTrailing ? g.awayTO : g.homeTO;
+      const leadTO = awayTrailing ? g.homeTO : g.awayTO;
+
+      const secRem = g.isOT ? Math.max(1, g.clockSec) : Math.max(1, (4 - g.qtr) * 900 + g.clockSec);
+      const timeRemFrac = Math.max(0.025, secRem / 3600);
+      const sigmaRem = 13.45 * Math.sqrt(timeRemFrac);
+
+      // Symmetric offensive EP for whoever holds the ball + timeout differential
+      const effDeficit = tied ? 0 : deficit;
+      const toEP = (trailTO - leadTO) * 0.25;
+      const offEP = Math.max(-0.8, (((100 - g.yardline100) / 100) * 5.4 - 0.4) - ((g.down - 1) * 0.55 + Math.max(0, g.ydstogo - 7) * 0.07));
+      const posEP = hasPoss === true ? (offEP + toEP) : (hasPoss === false ? (-offEP + toEP) : toEP);
+
+      const spreadPtsRem = (-pregameSpreadTrail) * Math.pow(timeRemFrac, 0.75);
+      const rawBaseLogit = 1.65 * (((-effDeficit + posEP) / sigmaRem) + 0.92 * (spreadPtsRem / sigmaRem));
+      const neutralBaseLogit = 1.65 * (((-effDeficit + toEP) / sigmaRem) + 0.92 * (spreadPtsRem / sigmaRem));
+      const livePossDelta = hasPoss === null ? 0 : (rawBaseLogit - neutralBaseLogit);
+
+      // Side-keyed box score lookup (immune to lead-flip / tie cache bugs!)
+      const bs = g.boxStats || {};
+      const tBox = bs[trailSide] || {};
+      const lBox = bs[leadSide] || {};
+      const hasLiveYpp = typeof tBox.ypp === 'number' && typeof lBox.ypp === 'number';
+      const rawYppDiff = hasLiveYpp ? (tBox.ypp - lBox.ypp) : 0;
+      const yppDiff = Math.max(-3.5, Math.min(3.5, rawYppDiff));
+
+      const toDiff = (typeof tBox.turnovers === 'number' && typeof lBox.turnovers === 'number')
+        ? (lBox.turnovers - tBox.turnovers)
+        : 0;
+      const toUnlucky = Math.max(0, -toDiff);
+      const isYppOutgaining = yppDiff >= 0.40;
+      const toGated = isYppOutgaining ? toUnlucky : 0;
+
+      // Active QB (Drive PBP -> Boxscore -> Starter Prior); mid-game backup dropoff prices unpriced injury risk
+      const activeQB = tBox.activeQB || TEAM_STARTER_QB[trailTeam] || 'Starter QB';
+      const qbSource = tBox.qbSource || 'prior';
+      const qbEpa = Math.max(-0.22, Math.min(0.24, resolveQbEpa(activeQB, trailTeam)));
+      const starterQbEpa = Math.max(-0.22, Math.min(0.24, resolveQbEpa(TEAM_STARTER_QB[trailTeam], trailTeam)));
+      const qbDropoff = Math.min(0, qbEpa - starterQbEpa);
+
+      const cap = TEAM_RALLY_PRIORS[trailTeam] || { passEpa: 7.0, explosive: 7.0, passPro: 7.0, index: 7.0 };
+      const capIndex = cap.index;
+      const sacksAllowed = typeof tBox.sacksAllowed === 'number' ? tBox.sacksAllowed : null;
+      const sacks4Plus = (sacksAllowed !== null && sacksAllowed >= 4) ? 1 : 0;
+
+      // Field Notes (Strict Shadow Mode: 0% WP & Viability weight; negative notes raise Caution Flags)
+      const reports = getActiveReports(g.id);
+      const cautions = reports.filter(r => r.dir === 'neg');
+
+      const isHomeDog = (!tied && trailSide === 'home') ? 1 : 0;
+      const isDiv = isDivisionalGame(g.away, g.home);
+      const isIndoor = typeof g.isIndoor === 'boolean' ? g.isIndoor : Boolean(NFL_INDOOR_HOME[g.home]);
+      const wxTemp = typeof g.weatherTemp === 'number' ? g.weatherTemp : null;
+      const wxWind = typeof g.weatherWind === 'number' ? g.weatherWind : null;
+      const wxCond = String(g.weatherCond || '');
+      // Indoor domes are strictly protected against outdoor weather penalties
+      const adverseWx = !isIndoor && (
+        (wxTemp !== null && wxTemp <= 35) ||
+        (wxWind !== null && wxWind >= 15) ||
+        /rain|snow|sleet|gust|storm/i.test(wxCond)
+      );
+
+      // Referee Crew in Shadow Mode (0% model weight; displayed & logged for causal OOS validation)
+      const refName = bs.referee || g.referee || null;
+      const refRes = (refName && typeof REFEREE_SHADOW_RESIDUAL[refName] === 'number') ? REFEREE_SHADOW_RESIDUAL[refName] : 0;
+
+      // Strictly Causal v3.2 Logit (trained 2024–2025 -> OOS 2026 Game-Brier 0.1487 vs Vegas 0.1481, p=0.768)
+      const calibratedLogit = (
+        MODEL_WEIGHTS.intercept
+        + MODEL_WEIGHTS.neutralBase * neutralBaseLogit
+        + MODEL_WEIGHTS.livePossDelta * livePossDelta
+        + MODEL_WEIGHTS.yppDiff * yppDiff
+        + MODEL_WEIGHTS.toUnlucky * toUnlucky
+        + MODEL_WEIGHTS.toGated * toGated
+        + MODEL_WEIGHTS.homeDog * isHomeDog
+        + MODEL_WEIGHTS.adverseWx * (adverseWx ? 1 : 0)
+        + MODEL_WEIGHTS.divGame * (isDiv ? 1 : 0)
+        + MODEL_WEIGHTS.sacks4Plus * sacks4Plus
+        + MODEL_WEIGHTS.qbDropoffGuard * qbDropoff
+      );
+
+      const rawCalWp = g.finished ? (tied ? 0.5 : 0) : Math.min(0.92, Math.max(0.01, 1 / (1 + Math.exp(-calibratedLogit))));
+      const targetWpPct = g.finished ? (tied ? 50 : 0) : (rawCalWp * 100);
+
+      // Lead-flip-safe & single-commit-per-play EMA smoothing
+      const sig = getStateSig(g);
+      const smoothEntry = state.smoothedWpMap[g.id];
+      const sameTeamPrev = smoothEntry && smoothEntry.trailTeam === trailTeam;
+      let basePrevWp = null;
+      if (sameTeamPrev && !g.finished) {
+        basePrevWp = (commitMode === 'enrich' && smoothEntry.lastSig === sig)
+          ? smoothEntry.prevBeforeSig
+          : smoothEntry.wpPct;
+      }
+      const wpPct = (typeof basePrevWp === 'number' && !g.finished)
+        ? (0.72 * targetWpPct + 0.28 * basePrevWp)
+        : targetWpPct;
+
+      if (commitMode === 'poll') {
+        state.smoothedWpMap[g.id] = {
+          trailTeam,
+          wpPct,
+          prevBeforeSig: sameTeamPrev ? smoothEntry.wpPct : null,
+          lastSig: sig
+        };
+      } else if (commitMode === 'enrich') {
+        state.smoothedWpMap[g.id] = {
+          trailTeam,
+          wpPct,
+          prevBeforeSig: basePrevWp,
+          lastSig: sig
+        };
+      }
+
+      const inWindow = !g.isOT && ((g.qtr === 3) || (g.qtr === 4 && g.clockSec >= 240));
+      const inDeficit = deficit >= 4 && deficit <= 14;
+
+      // 5-Pillar Objective Rally Index (predicts >=45% WP hedge/rally reach; Referees & Notes strictly 0 pts)
+      const sackPenaltyPts = (sacksAllowed !== null && sacksAllowed >= 4) ? 4 : (sacksAllowed !== null && sacksAllowed >= 3 ? 2 : 0);
+      const qbBonusPts = Math.max(-7, Math.min(8, qbEpa * 42));
+      const p1Capacity = Math.round(Math.max(3, Math.min(25, ((capIndex - 4.8) / 4.6) * 16 + 4 + qbBonusPts - sackPenaltyPts)));
+      const qbTierLbl = qbEpa >= 0.09 ? 'Elite QB EPA' : qbEpa >= 0.02 ? 'Solid QB EPA' : qbEpa >= -0.025 ? 'Avg/Volatile QB' : 'Low/Backup QB';
+
+      const thirdDiff = (typeof tBox.thirdPct === 'number' && typeof lBox.thirdPct === 'number') ? (tBox.thirdPct - lBox.thirdPct) : 0;
+      const p2Eff = Math.round(Math.max(2, Math.min(20, 10 + yppDiff * 4.5 + thirdDiff * 0.12)));
+
+      const rzStallBonus = (typeof tBox.rzPct === 'number' && tBox.rzPct <= 40 && isYppOutgaining) ? 4 : 0;
+      const p3Luck = toUnlucky > 0
+        ? (isYppOutgaining
+            ? Math.round(Math.max(8, Math.min(20, 10 + toUnlucky * 4.5 + rzStallBonus)))
+            : Math.round(Math.max(3, Math.min(8, 7 - toUnlucky * 1.5))))
+        : Math.round(8 + rzStallBonus);
+
+      const talentPts = (-pregameSpreadTrail) * 0.75;
+      const intangPts = (isDiv ? 3.5 : 0) + (isHomeDog ? 2.0 : 0) - (adverseWx ? 3.5 : 0);
+      const p4Context = Math.round(Math.max(2, Math.min(20, 10 + talentPts + intangPts)));
+
+      let p5Runway = 8;
+      if (g.finished || g.isOT || deficit >= 15) p5Runway = 2;
+      else if (g.qtr === 4 && g.clockSec < 240) p5Runway = 4;
+      else if (inWindow && deficit >= 4 && deficit <= 10) p5Runway = 15;
+      else if (inWindow && deficit <= 14) p5Runway = 12;
+      else if (g.qtr <= 2) p5Runway = 11;
+
+      const rallyIndex = g.finished ? 0 : Math.max(10, Math.min(98, Math.round(p1Capacity + p2Eff + p3Luck + p4Context + p5Runway)));
+      const viabilityScore = rallyIndex; // backward-compatible alias
+      const viabilityGrade = getViabilityGrade(rallyIndex);
+
+      const espnTrailWpPct = typeof bs.espnHomeWpPct === 'number'
+        ? Number((awayTrailing ? (100 - bs.espnHomeWpPct) : bs.espnHomeWpPct).toFixed(1))
+        : null;
+      const espnEdgePct = espnTrailWpPct !== null ? Number((wpPct - espnTrailWpPct).toFixed(1)) : null;
+      const fairLiveSpread = g.finished ? 0 : vegasFairLiveSpread(espnTrailWpPct !== null ? espnTrailWpPct : wpPct, secRem);
+      const breakEvenML = g.finished ? null : probToAmericanML(wpPct / 100);
+
+      const wxParts = [];
+      if (isIndoor) wxParts.push('Dome/Indoor');
+      else {
+        if (wxTemp !== null) wxParts.push(`${wxTemp}°F`);
+        if (wxWind !== null) wxParts.push(`${wxWind}mph wind`);
+        if (wxCond && !wxParts.length) wxParts.push(wxCond);
+        if (!wxParts.length) wxParts.push('Outdoors');
+      }
+      if (adverseWx) wxParts.push('Adverse Wx');
+      const wxText = wxParts.join(' · ');
+
+      const refDetail = refName
+        ? `${refName} (Shadow: ${refRes >= 0 ? '+' : ''}${(refRes * 100).toFixed(1)}% hist. res.)`
+        : 'Ref crew pending';
+
+      const pillars = [
+        { name: 'Objective Pass & QB Rally Firepower', score: p1Capacity, max: 25, detail: `${activeQB} [${qbSource}] (${qbTierLbl}, ${qbEpa >= 0 ? '+' : ''}${qbEpa.toFixed(2)} EPA) · PassEPA ${cap.passEpa.toFixed(1)} · PassPro ${cap.passPro.toFixed(1)}${sacksAllowed !== null ? ` · ${sacksAllowed} sacks` : ''}` },
+        { name: 'Live Box-Score Efficiency', score: p2Eff, max: 20, detail: hasLiveYpp ? `${trailTeam} ${tBox.ypp.toFixed(1)} vs ${leadTeam} ${lBox.ypp.toFixed(1)} yds/play (${yppDiff >= 0 ? '+' : ''}${yppDiff.toFixed(1)})` : 'Awaiting live box-score YPP (neutral 0.0)' },
+        { name: 'YPP-Gated Turnover Luck', score: p3Luck, max: 20, detail: toUnlucky > 0 ? (isYppOutgaining ? `TO margin ${toDiff} WHILE outgaining (+${yppDiff.toFixed(1)} YPP) — regression boost` : `TO margin ${toDiff} without +0.4 YPP edge — luck boost gated off`) : 'Even/positive turnover margin' },
+        { name: 'Pregame Talent & Context', score: p4Context, max: 20, detail: `${trailTeam} ${pregameSpreadTrail < 0 ? 'fav -' : 'dog +'}${Math.abs(pregameSpreadTrail).toFixed(1)}${pregameSpreadTrail > 2.5 ? ' (Longshot +3+ gated)' : ''}${isDiv ? ' · Divisional' : ''}${isHomeDog ? ' · Home Dog' : ''} · ${wxText}` },
+        { name: 'Clock & Deficit Runway', score: p5Runway, max: 15, detail: g.isOT ? 'Overtime (outside Q3/Q4 model window)' : (inWindow && inDeficit ? `Prime Q${g.qtr} window (-${deficit} · fair spread ${fairLiveSpread >= 0 ? '+' : ''}${fairLiveSpread.toFixed(1)})` : deficit >= 15 ? 'Blowout trap (15+ pts)' : g.qtr === 4 && g.clockSec < 240 ? 'Sub-4:00 clock cliff' : 'Monitoring window') }
+      ];
+
+      // Entry Timing Guardrails (exact yardsToEndzone — computed BEFORE alert gating so WAIT · OPP DRIVING gates locks!)
+      let timing = { label: 'WAIT · POSS INFLATION', optimal: false, cls: 'b-amber', note: 'Trailing team is mid-drive (live odds compressed). Prefer a break, defensive stop, or fresh possession flip.' };
+      if (g.finished) {
+        timing = { label: 'FINAL', optimal: false, cls: 'b-neutral', note: 'Game has concluded.' };
+      } else if (g.isOT) {
+        timing = { label: 'OVERTIME', optimal: false, cls: 'b-neutral', note: 'Overtime sudden-death dynamics — outside Q3/Q4 comeback model.' };
+      } else if (g.isHalftime) {
+        timing = { label: 'OPTIMAL · HALFTIME', optimal: true, cls: 'b-emerald', note: 'Halftime break eliminates live TV streaming lag.' };
+      } else if (g.isEndPeriod || (g.qtr === 4 && g.clockSec <= 130 && g.clockSec >= 105) || g.clockSec <= 5 || g.clockSec >= 895) {
+        timing = { label: 'OPTIMAL · BREAK', optimal: true, cls: 'b-emerald', note: 'Clock stoppage neutralizes broadcast latency.' };
+      } else if (hasPoss === null) {
+        timing = { label: 'BREAK / BALL CHG', optimal: true, cls: 'b-emerald', note: 'Possession transitioning — neutral logit used until snap.' };
+      } else if (!tied && hasPoss === true && g.down === 1 && g.ydstogo === 10 && g.yardline100 >= 60) {
+        timing = { label: 'OPTIMAL · POSS FLIP', optimal: true, cls: 'b-emerald', note: 'Fresh underdog possession (+2.1pp hist. edge over Vegas).' };
+      } else if (!tied && hasPoss === false) {
+        if (g.down >= 3 || g.yardline100 >= 65) {
+          timing = { label: 'OPTIMAL · DEF STOP', optimal: true, cls: 'b-emerald', note: 'Leader pinned in own territory or facing 3rd/4th down — prime pre-punt entry.' };
+        } else {
+          timing = { label: 'WAIT · OPP DRIVING', optimal: false, cls: 'b-amber', note: 'Leader driving past own 35 on 1st/2nd down (-5.4pp hist. trap) — alerts paused until stop.' };
+        }
+      }
+
+      // Data-Driven Alert Gating: Fav/Close (<= +2.5 pregame) + suppress WAIT · OPP DRIVING traps!
+      const isFavOrClose = pregameSpreadTrail <= 2.5;
+      const isOppDriving = timing.label === 'WAIT · OPP DRIVING';
+      const rawWs = state.windowState[g.id];
+      const ws = (rawWs && rawWs.trailTeam === trailTeam)
+        ? rawWs
+        : { status: 'IDLE', streak: 0, lockedAt: null, trailTeam, lastCommitSig: null };
+
+      const baseQualifies = !g.finished && !tied && inWindow && inDeficit && wpPct >= state.alertThreshold && rallyIndex >= 55;
+      const qualifiesEntry = baseQualifies && isFavOrClose && !isOppDriving;
+      const staysLocked = !g.finished && !tied && inWindow && deficit <= 15 && wpPct >= (state.alertThreshold - 4) && rallyIndex >= 48 && isFavOrClose;
+      let nextStatus = ws.status;
+      let nextStreak = ws.streak;
+
+      if (commitMode === 'poll') {
+        if (ws.lastCommitSig !== sig) {
+          if (ws.status === 'LOCKED') {
+            if (!staysLocked) { nextStatus = 'IDLE'; nextStreak = 0; }
+          } else if (qualifiesEntry) {
+            nextStreak = ws.streak + 1;
+            const reqStreak = state.liveWatchActive ? 2 : (wpPct >= state.alertThreshold + 3 ? 1 : 2);
+            nextStatus = nextStreak >= reqStreak ? 'LOCKED' : 'BUILDING';
+          } else if (!(baseQualifies && isFavOrClose && isOppDriving)) {
+            nextStatus = 'IDLE';
+            nextStreak = 0;
+          }
+          state.windowState[g.id] = {
+            status: nextStatus,
+            streak: nextStreak,
+            lockedAt: nextStatus === 'LOCKED' ? (ws.lockedAt || Date.now()) : null,
+            trailTeam,
+            lastCommitSig: sig
+          };
+        }
+      } else if (commitMode === 'enrich') {
+        if (ws.status === 'LOCKED' && !staysLocked) {
+          nextStatus = 'IDLE';
+          nextStreak = 0;
+        } else if (ws.status === 'BUILDING' && !qualifiesEntry && !isOppDriving) {
+          nextStatus = 'IDLE';
+          nextStreak = 0;
+        } else if (ws.status === 'IDLE' && qualifiesEntry) {
+          nextStatus = 'BUILDING';
+          nextStreak = 1;
+        }
+        state.windowState[g.id] = {
+          status: nextStatus,
+          streak: nextStreak,
+          lockedAt: nextStatus === 'LOCKED' ? (ws.lockedAt || Date.now()) : null,
+          trailTeam,
+          lastCommitSig: ws.lastCommitSig || sig
+        };
+      }
+
+      const prevEntry = state.prevWpMap[g.id];
+      const deltaPct = (prevEntry && prevEntry.trailTeam === trailTeam) ? (wpPct - prevEntry.wpPct) : 0;
+
+      // Real-time drive-PBP live injuries (zero extra API calls; directional caution vs. tailwind)
+      const rawInjuries = Array.isArray(bs.liveInjuries) ? bs.liveInjuries : [];
+      const liveInjuries = rawInjuries.map(inj => {
+        const dir = inj.team === trailTeam ? 'neg' : (inj.team === leadTeam ? 'pos' : 'info');
+        return {
+          ...inj,
+          dir,
+          impactLabel: dir === 'neg' ? 'Trailing team injury (Caution)' : (dir === 'pos' ? 'Leading team injury (Tailwind)' : 'In-game injury')
+        };
+      });
+      const trailInjuries = liveInjuries.filter(x => x.dir === 'neg');
+
+      const isAlerting = nextStatus === 'LOCKED';
+      const alertSuppressedByOppDrive = isAlerting && isOppDriving;
+
+      // Clear separation: Rally Index answers "will they rally/hedge?"; Price Edge (in drawer) answers "is the book mispricing it?"
+      let betAngle = { kind: 'monitor', label: 'MONITOR ONLY', cls: 'b-neutral', note: 'Outside gated lock criteria — wait for sustained 2-poll confirmation.' };
+      if (g.finished) {
+        betAngle = { kind: 'none', label: 'FINAL', cls: 'b-neutral', note: 'Game complete.' };
+      } else if (baseQualifies && !isFavOrClose) {
+        betAngle = { kind: 'longshot', label: 'LONGSHOT DOG (+3+)', cls: 'b-neutral', note: `Pregame +${pregameSpreadTrail.toFixed(1)} underdog excluded from Locked alerts (31% hist. hedge reach vs. 68% for Fav/Close).` };
+      } else if (alertSuppressedByOppDrive || (baseQualifies && isFavOrClose && isOppDriving)) {
+        betAngle = { kind: 'hold', label: 'HOLD · OPP DRIVING', cls: 'b-amber', note: 'Chime paused while leader drives past own 35 (-5.4pp hist. trap). Wait for 3rd/4th-down stop or possession flip.' };
+      } else if (isAlerting && (cautions.length > 0 || trailInjuries.length > 0)) {
+        const reason = trailInjuries.length > 0 ? `${trailInjuries[0].team} ${trailInjuries[0].player} (${trailInjuries[0].status})` : cautions[0].label;
+        betAngle = { kind: 'caution', label: 'CAUTION · PASS/WAIT', cls: 'b-amber', note: `Live caution active (${reason}) — verify impact before entering.` };
+      } else if (isAlerting && rallyIndex >= 75) {
+        betAngle = { kind: 'ml', label: 'HIGH RALLY · HEDGE', cls: 'b-purple', note: `Top-tier Rally Index (R${rallyIndex} · ~81% hist. ≥45% WP hedge reach). Check Price Edge vs. Break-Even ML (${breakEvenML > 0 ? '+' : ''}${breakEvenML}) before acting.` };
+      } else if (isAlerting) {
+        betAngle = { kind: 'hedge', label: 'RALLY / LIVE SPREAD', cls: 'b-sky', note: `Fav/Close rally profile (~65% hist. hedge reach). Compare live book spread vs. fair line (${fairLiveSpread >= 0 ? '+' : ''}${fairLiveSpread.toFixed(1)}) or check Price Edge below.` };
+      } else if (nextStatus === 'BUILDING') {
+        betAngle = { kind: 'watch', label: 'WATCH · BUILDING 1/2', cls: 'b-blue', note: 'Passed 1st gated poll — waiting for 2nd consecutive confirmation before locking.' };
+      }
+
+      const drivers = [];
+      liveInjuries.forEach(inj => {
+        drivers.push(`Live Injury [${inj.status}]: ${inj.team} ${inj.player}${inj.clockLabel ? ' (' + inj.clockLabel + ')' : ''} — ${inj.impactLabel}`);
+      });
+      if (!isFavOrClose && baseQualifies) drivers.push(`Pregame +${pregameSpreadTrail.toFixed(1)} underdog gate: excluded from Locked alerts`);
+      if (isOppDriving && (isAlerting || baseQualifies)) drivers.push('Opp-driving hold: chime paused until defensive stop or possession flip');
+      if (qbDropoff < -0.04) drivers.push(`Mid-game QB dropoff (${activeQB} vs. starter: ${qbDropoff.toFixed(2)} EPA/dropback)`);
+      else if (qbEpa >= 0.09) drivers.push(`${activeQB} brings strong shrunk passing efficiency (+${qbEpa.toFixed(2)} EPA/dropback)`);
+      else if (qbEpa <= -0.04) drivers.push(`Caution: ${activeQB} (${qbEpa.toFixed(2)} EPA/dropback) lowers quick-strike ceiling`);
+      if (inWindow && inDeficit) drivers.push(`Prime Q${g.qtr} window (-${deficit} pts · fair spread ${fairLiveSpread >= 0 ? '+' : ''}${fairLiveSpread.toFixed(1)} · break-even ML ${breakEvenML > 0 ? '+' : ''}${breakEvenML})`);
+      if (hasLiveYpp && yppDiff >= 0.40) drivers.push(`${trailTeam} outgaining ${leadTeam} by +${yppDiff.toFixed(1)} yds/play`);
+      if (toUnlucky > 0 && isYppOutgaining) drivers.push(`YPP-verified turnover luck (${toDiff} TO margin while outgaining) favors ${trailTeam}`);
+      else if (toUnlucky > 0 && !isYppOutgaining) drivers.push(`Turnover deficit (${toDiff}) gated off — ${trailTeam} not outgaining ${leadTeam} by +0.4 YPP`);
+      if (isDiv) drivers.push('Divisional matchup (historical second-half compression)');
+      if (isHomeDog) drivers.push('Home underdog environment');
+      if (adverseWx) drivers.push(`Outdoor weather drag: ${wxText}`);
+      if (refName) drivers.push(`Shadow context · ${refDetail}`);
+      if (deficit >= 15) drivers.push('Blowout risk: 15+ point deficits rarely flip');
+      if (g.qtr === 4 && !g.isOT && g.clockSec < 240) drivers.push('Clock cliff: under 4:00 remaining');
+      if (!drivers.length) drivers.push('Calibrated live game-state comeback trajectory');
+
+      return {
+        trailSide, leadSide, trailTeam, leadTeam, deficit, tied, hasPoss,
+        wp: wpPct / 100, wpPct, rawWpPct: rawCalWp * 100, deltaPct, fairLiveSpread, breakEvenML,
+        rallyIndex, viabilityScore, viabilityGrade, pillars,
+        isFavOrClose, alertSuppressedByOppDrive,
+        windowStatus: nextStatus, windowStreak: nextStreak,
+        espnTrailWpPct, espnEdgePct, betAngle,
+        contextMeta: { qbName: activeQB, qbSource, qbEpa, referee: refName, refRes, isDiv, isIndoor, adverseWx, wxText },
+        timing, reports, cautions, liveInjuries, drivers, isAlerting, isPregame: false
+      };
+    }
+
+    // =========================================================================
+    // SESSION & LEDGER PERSISTENCE (localStorage)
+    // =========================================================================
+    function saveLiveSession() {
+      try {
+        localStorage.setItem('comeback_ticker_session_v32', JSON.stringify({
+          savedAt: Date.now(),
+          smoothedWpMap: state.smoothedWpMap,
+          windowState: state.windowState,
+          wpHistoryMap: state.wpHistoryMap,
+          prevWpMap: state.prevWpMap,
+          lastStateSigMap: state.lastStateSigMap,
+          fieldReports: state.fieldReports
+        }));
+      } catch (e) {}
+    }
+
+    function loadLiveSession() {
+      try {
+        const raw = localStorage.getItem('comeback_ticker_session_v32');
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || (Date.now() - (parsed.savedAt || 0)) > SESSION_TTL_MS) return;
+        if (parsed.smoothedWpMap) state.smoothedWpMap = parsed.smoothedWpMap;
+        if (parsed.windowState) state.windowState = parsed.windowState;
+        if (parsed.wpHistoryMap) state.wpHistoryMap = parsed.wpHistoryMap;
+        if (parsed.prevWpMap) state.prevWpMap = parsed.prevWpMap;
+        if (parsed.lastStateSigMap) state.lastStateSigMap = parsed.lastStateSigMap;
+        if (parsed.fieldReports) state.fieldReports = parsed.fieldReports;
+      } catch (e) {}
+    }
+
+    function loadAuditLedger() {
+      try {
+        const raw = localStorage.getItem('comeback_ticker_audit_v3');
+        if (raw) state.auditLedger = JSON.parse(raw) || [];
+      } catch (e) {}
+    }
+
+    function saveAuditLedger() {
+      try {
+        localStorage.setItem('comeback_ticker_audit_v3', JSON.stringify(state.auditLedger.slice(0, 250)));
+      } catch (e) {}
+      updateAuditBadge();
+    }
+
+    function updateAuditBadge() {
+      const el = document.getElementById('audit-badge');
+      if (!el) return;
+      const liveCount = state.auditLedger.filter(r => r.source === 'live').length;
+      el.textContent = liveCount > 0 ? liveCount : state.auditLedger.length;
+    }
+
+    function syncAuditLedger() {
+      let changed = false;
+      const source = state.liveWatchActive ? 'live' : 'sim';
+
+      state.games.forEach(g => {
+        const a = evaluateGame(g, 'none');
+        const existing = state.auditLedger.find(r => r.gameId === g.id && r.source === source && r.week === state.currentWeekLabel);
+
+        if (a.windowStatus === 'LOCKED' && !existing) {
+          state.auditLedger.unshift({
+            id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            gameId: g.id,
+            source,
+            week: state.currentWeekLabel,
+            date: new Date().toLocaleDateString([], { month: 'short', day: 'numeric' }),
+            matchup: `${g.away}@${g.home}`,
+            trailTeam: a.trailTeam,
+            leadTeam: a.leadTeam,
+            lockedAt: `${g.isOT ? 'OT' : 'Q' + g.qtr} ${formatClock(g.clockSec)} (-${a.deficit})`,
+            entryDeficit: a.deficit,
+            entryFairSpread: a.fairLiveSpread,
+            entryWpPct: Number(a.wpPct.toFixed(1)),
+            entryTimingLabel: a.timing.label,
+            espnWpPct: a.espnTrailWpPct,
+            viabilityScore: a.rallyIndex,
+            betAngle: a.betAngle.label,
+            referee: a.contextMeta.referee || '',
+            activeQB: a.contextMeta.qbName || '',
+            shadowTags: a.reports.map(r => r.id).join(';'),
+            // Dual-snapshot optimal-timing entry (captures first OPTIMAL window at/after lock)
+            optEntryAt: a.timing.optimal ? `${g.isOT ? 'OT' : 'Q' + g.qtr} ${formatClock(g.clockSec)} (-${a.deficit})` : '',
+            optTimingLabel: a.timing.optimal ? a.timing.label : '',
+            optWpPct: a.timing.optimal ? Number(a.wpPct.toFixed(1)) : null,
+            optFairSpread: a.timing.optimal ? a.fairLiveSpread : null,
+            optCoveredFairSpread: null,
+            coveredFairSpread: null,
+            coveredLiveSpread: null, // backward-compatible alias for beat_entry_deficit
+            minDeficitAfter: a.deficit,
+            peakWpAfter: Number(a.wpPct.toFixed(1)),
+            finalScore: '',
+            status: 'OPEN' // 'OPEN' | 'WON' | 'LOST' | 'TIE'
+          });
+          changed = true;
+        }
+
+        if (existing) {
+          if (!existing.referee && a.contextMeta.referee) { existing.referee = a.contextMeta.referee; changed = true; }
+          if (!g.finished && g.gameState !== 'pre') {
+            const trailIsAway = existing.trailTeam === g.away;
+            const curDeficit = trailIsAway ? (g.homeScore - g.awayScore) : (g.awayScore - g.homeScore);
+            const curTrailWp = a.trailTeam === existing.trailTeam ? a.wpPct : (100 - a.wpPct);
+            if (curDeficit < existing.minDeficitAfter) { existing.minDeficitAfter = curDeficit; changed = true; }
+            if (curTrailWp > existing.peakWpAfter) { existing.peakWpAfter = Number(curTrailWp.toFixed(1)); changed = true; }
+            // Capture first Optimal-Timing entry while same team still trails in window
+            if (!existing.optTimingLabel && a.trailTeam === existing.trailTeam && a.timing.optimal && curDeficit >= 1) {
+              existing.optEntryAt = `${g.isOT ? 'OT' : 'Q' + g.qtr} ${formatClock(g.clockSec)} (-${curDeficit})`;
+              existing.optTimingLabel = a.timing.label;
+              existing.optWpPct = Number(a.wpPct.toFixed(1));
+              existing.optFairSpread = a.fairLiveSpread;
+              changed = true;
+            }
+          }
+          if ((g.finished || g.gameState === 'post') && existing.status === 'OPEN') {
+            const trailIsAway = existing.trailTeam === g.away;
+            const finalMargin = trailIsAway ? (g.awayScore - g.homeScore) : (g.homeScore - g.awayScore);
+            if (finalMargin === 0) {
+              existing.status = 'TIE';
+            } else {
+              existing.status = finalMargin > 0 ? 'WON' : 'LOST';
+            }
+            existing.coveredLiveSpread = typeof existing.entryDeficit === 'number' ? (finalMargin > -existing.entryDeficit) : (finalMargin > 0);
+            existing.coveredFairSpread = typeof existing.entryFairSpread === 'number' ? ((finalMargin + existing.entryFairSpread) > 0) : existing.coveredLiveSpread;
+            if (typeof existing.optFairSpread === 'number') {
+              existing.optCoveredFairSpread = (finalMargin + existing.optFairSpread) > 0;
+            }
+            existing.finalScore = `${g.away} ${g.awayScore}–${g.homeScore} ${g.home}`;
+            if (finalMargin >= 0) existing.minDeficitAfter = Math.min(existing.minDeficitAfter, -finalMargin);
+            changed = true;
+          }
+        }
+      });
+
+      if (changed) saveAuditLedger();
+    }
+
+    function computeAuditStats(rows) {
+      const graded = rows.filter(r => r.status === 'WON' || r.status === 'LOST');
+      const ties = rows.filter(r => r.status === 'TIE').length;
+      const wins = graded.filter(r => r.status === 'WON').length;
+      const actualPct = graded.length ? (wins / graded.length) * 100 : null;
+      const expectedPct = graded.length ? (graded.reduce((s, r) => s + r.entryWpPct, 0) / graded.length) : null;
+      const brier = graded.length
+        ? graded.reduce((s, r) => s + Math.pow((r.entryWpPct / 100) - (r.status === 'WON' ? 1 : 0), 2), 0) / graded.length
+        : null;
+      const espnGraded = graded.filter(r => typeof r.espnWpPct === 'number');
+      const espnBrier = espnGraded.length
+        ? espnGraded.reduce((s, r) => s + Math.pow((r.espnWpPct / 100) - (r.status === 'WON' ? 1 : 0), 2), 0) / espnGraded.length
+        : null;
+      const rallied = rows.filter(r => r.status === 'WON' || r.status === 'TIE' || r.minDeficitAfter <= 8 || r.peakWpAfter >= 45).length;
+      const rallyPct = rows.length ? (rallied / rows.length) * 100 : null;
+      const fairGraded = graded.filter(r => typeof r.coveredFairSpread === 'boolean');
+      const fairCoverPct = fairGraded.length
+        ? (fairGraded.filter(r => r.coveredFairSpread).length / fairGraded.length) * 100
+        : null;
+      return { total: rows.length, open: rows.length - graded.length - ties, graded: graded.length, ties, wins, actualPct, expectedPct, brier, espnBrier, rallyPct, fairCoverPct };
+    }
+
+    function markAuditResult(id, status) {
+      const rec = state.auditLedger.find(r => r.id === id);
+      if (!rec) return;
+      rec.status = status;
+      if (status === 'WON') {
+        rec.minDeficitAfter = Math.min(rec.minDeficitAfter, 0);
+        rec.coveredLiveSpread = true;
+        rec.coveredFairSpread = true;
+      } else if (status === 'TIE') {
+        rec.minDeficitAfter = Math.min(rec.minDeficitAfter, 0);
+        rec.coveredLiveSpread = true;
+        rec.coveredFairSpread = typeof rec.entryFairSpread === 'number' ? (rec.entryFairSpread > 0) : true;
+      }
+      saveAuditLedger();
+      renderAuditDrawer();
+    }
+
+    function clearAuditEntries(onlyDemo) {
+      if (onlyDemo) {
+        state.auditLedger = state.auditLedger.filter(r => r.source === 'live');
+        showToast('Cleared demo audit windows.', 'info');
+      } else {
+        state.auditLedger = [];
+        showToast('Cleared all audit windows.', 'warn');
+      }
+      state.confirmResetAudit = false;
+      saveAuditLedger();
+      renderAuditDrawer();
+    }
+
+    function getFilteredAuditRows() {
+      return state.auditLedger.filter(r => {
+        if (state.auditSourceFilter === 'live' && r.source !== 'live') return false;
+        if (state.auditWeekFilter !== 'ALL' && r.week !== state.auditWeekFilter) return false;
+        return true;
+      });
+    }
+
+    function exportAuditCsv() {
+      const rows = getFilteredAuditRows();
+      if (!rows.length) { showToast('No audit windows to export yet.', 'warn'); return; }
+      const hdr = 'week,date,source,matchup,trailTeam,activeQB,lockedAt,entryTimingLabel,betAngle,entryWpPct,espnWpPct,entryFairSpread,rallyIndex,referee,shadowTags,optEntryAt,optTimingLabel,optWpPct,optFairSpread,optCoveredFairSpread,coveredFairSpread,beatEntryDeficit,minDeficitAfter,peakWpAfter,status,finalScore';
+      const lines = rows.map(r => [
+        r.week, r.date, r.source, r.matchup, r.trailTeam, r.activeQB || '', r.lockedAt,
+        r.entryTimingLabel || '', r.betAngle || '', r.entryWpPct, r.espnWpPct ?? '', r.entryFairSpread ?? '',
+        r.viabilityScore, r.referee || '', r.shadowTags || '',
+        r.optEntryAt || '', r.optTimingLabel || '', r.optWpPct ?? '', r.optFairSpread ?? '', r.optCoveredFairSpread ?? '',
+        r.coveredFairSpread ?? '', r.coveredLiveSpread ?? '', r.minDeficitAfter, r.peakWpAfter,
+        r.status, r.finalScore || ''
+      ].map(csvEscape).join(','));
+      downloadCsv([hdr, ...lines].join('\n'), `comeback_ticker_audit_${state.auditWeekFilter.toLowerCase().replace(/\s+/g, '_')}.csv`);
+      showToast('Exported Weekly Audit CSV', 'success');
+    }
+
+    function copyWeeklyAuditSummary() {
+      const rows = getFilteredAuditRows();
+      if (!rows.length) { showToast('No locked windows recorded yet.', 'warn'); return; }
+      const st = computeAuditStats(rows);
+      const lines = [
+        `Comeback Ticker v3.2 Weekly Audit (${state.auditWeekFilter} · ${state.auditSourceFilter === 'live' ? 'Live ESPN Only' : 'Live + Demo'})`,
+        `Locked Windows: ${st.total} (${st.graded} graded${st.ties ? `, ${st.ties} ties` : ''}, ${st.open} open)`,
+        st.graded ? `Outright Win Rate: ${st.wins}/${st.graded} (${st.actualPct.toFixed(1)}% actual vs ${st.expectedPct.toFixed(1)}% expected)` : 'Outright Win Rate: Pending finals',
+        st.brier !== null ? `Brier Score: ${st.brier.toFixed(3)}${st.espnBrier !== null ? ` (ESPN baseline: ${st.espnBrier.toFixed(3)})` : ''}` : '',
+        st.fairCoverPct !== null ? `Vegas-Fair Live Spread Cover: ${st.fairCoverPct.toFixed(0)}%` : '',
+        st.rallyPct !== null ? `1-Score / ≥45% WP Hedge Reach: ${st.rallyPct.toFixed(0)}%` : '',
+        '',
+        ...rows.map(r => `- [${r.week}] ${r.matchup} (${r.trailTeam} @ ${r.lockedAt}) [${r.betAngle || 'LOCKED'}]: Model ${r.entryWpPct}%${r.espnWpPct != null ? ` vs ESPN ${r.espnWpPct}%` : ''} | FairLine ${r.entryFairSpread != null ? (r.entryFairSpread >= 0 ? '+' : '') + r.entryFairSpread : '—'} | R${r.viabilityScore}${r.optTimingLabel ? ` | 1stOpt ${r.optTimingLabel} @ ${r.optEntryAt} (${r.optWpPct}%)` : ''}${r.referee ? ' | Ref(Shadow): ' + r.referee : ''} | MinDef ${r.minDeficitAfter} | ${r.status}${r.finalScore ? ' (' + r.finalScore + ')' : ''}`)
+      ].filter(Boolean).join('\n');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lines).then(() => showToast('Weekly Audit copied to clipboard!', 'success')).catch(() => fallbackCopy(lines));
+      } else {
+        fallbackCopy(lines);
+      }
+    }
+
+    function fallbackCopy(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('Weekly Audit copied to clipboard!', 'success');
+      } catch (e) {
+        showToast('Could not copy automatically — use Export CSV.', 'warn');
+      }
+    }
+
+    function downloadCsv(content, filename) {
+      const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+    }
+
+    // =========================================================================
+    // HISTORY, SPARKLINES & SHADOW EYE-TEST NOTES
+    // =========================================================================
+    function seedWpHistory() {
+      const trends = {
+        'sim-cin-lac': [-3.4, -2.5, -1.9, -1.3, -0.7, -0.3, 0],
+        'sim-bal-car': [-4.8, -3.6, -2.8, -2.0, -1.2, -0.5, 0],
+        'sim-kan-buf': [-1.8, -1.5, -1.1, -0.8, -0.5, -0.2, 0],
+        'sim-lvr-den': [-3.2, -2.4, -1.7, -1.1, -0.6, -0.2, 0],
+        'sim-nyj-mia': [+1.8, +1.4, +1.0, +0.6, +0.3, +0.1, 0],
+        'sim-phi-det': [+2.9, +2.2, +1.6, +1.0, +0.5, +0.2, 0]
+      };
+      state.games.forEach(g => {
+        const ev = evaluateGame(g, 'poll');
+        const cur = ev.wpPct;
+        const offsets = trends[g.id] || [-1.5, -1.0, -0.6, -0.3, 0];
+        const pts = offsets.map(d => Math.max(1, Math.min(92, Number((cur + d).toFixed(1)))));
+        state.wpHistoryMap[g.id] = { trailTeam: ev.trailTeam, points: pts };
+        if (pts.length >= 2) state.prevWpMap[g.id] = { trailTeam: ev.trailTeam, wpPct: pts[pts.length - 2] };
+        state.lastStateSigMap[g.id] = getStateSig(g);
+      });
+    }
+
+    function pushWpHistory() {
+      state.games.forEach(g => {
+        if (g.gameState === 'pre') return;
+        const sig = getStateSig(g);
+        const changed = state.lastStateSigMap[g.id] !== sig;
+        const ev = evaluateGame(g, changed ? 'poll' : 'none');
+        const cur = Number(ev.wpPct.toFixed(1));
+        const hist = state.wpHistoryMap[g.id];
+
+        if (!hist || hist.trailTeam !== ev.trailTeam) {
+          state.wpHistoryMap[g.id] = { trailTeam: ev.trailTeam, points: [cur] };
+          state.prevWpMap[g.id] = { trailTeam: ev.trailTeam, wpPct: cur };
+          state.lastStateSigMap[g.id] = sig;
+          return;
+        }
+        if (changed) {
+          const pts = hist.points;
+          state.prevWpMap[g.id] = { trailTeam: ev.trailTeam, wpPct: pts[pts.length - 1] };
+          pts.push(cur);
+          if (pts.length > 12) pts.shift();
+          state.lastStateSigMap[g.id] = sig;
+        }
+      });
+      syncAuditLedger();
+      if (state.liveWatchActive) saveLiveSession();
+    }
+
+    // Recomputes WP & current sparkline point after box-score enrichment WITHOUT advancing hysteresis streak
+    function applyEnrichment(games) {
+      games.forEach(g => {
+        if (g.gameState === 'pre') return;
+        const ev = evaluateGame(g, 'enrich');
+        const cur = Number(ev.wpPct.toFixed(1));
+        const hist = state.wpHistoryMap[g.id];
+        if (hist && hist.trailTeam === ev.trailTeam && hist.points.length) {
+          hist.points[hist.points.length - 1] = cur;
+        }
+      });
+      syncAuditLedger();
+      if (state.liveWatchActive) saveLiveSession();
+    }
+
+    function renderSparklineSvg(histEntry, strokeColor) {
+      const points = histEntry && Array.isArray(histEntry.points) ? histEntry.points : histEntry;
+      const pts = (Array.isArray(points) && points.length >= 2) ? points : [15, 15];
+      const w = 74, h = 22, pad = 3;
+      const minV = Math.min(...pts) - 1.5;
+      const maxV = Math.max(...pts) + 1.5;
+      const span = Math.max(3, maxV - minV);
+      const coords = pts.map((v, i) => {
+        const x = pad + (i / (pts.length - 1)) * (w - pad * 2);
+        const y = h - pad - ((v - minV) / span) * (h - pad * 2);
+        return [Number(x.toFixed(1)), Number(y.toFixed(1))];
+      });
+      const poly = coords.map(c => c.join(',')).join(' ');
+      const last = coords[coords.length - 1];
+      return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="flex-shrink:0;overflow:visible;" aria-hidden="true">
+        <polyline fill="none" stroke="${strokeColor}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" points="${poly}" />
+        <circle cx="${last[0]}" cy="${last[1]}" r="2.3" fill="${strokeColor}" />
+      </svg>`;
+    }
+
+    function getActiveReports(gameId) {
+      const map = state.fieldReports[gameId] || {};
+      const now = Date.now();
+      const out = [];
+      FIELD_TAGS.forEach(tag => {
+        const rec = map[tag.id];
+        if (!rec || rec.confirms <= 0) return;
+        const ageMs = now - rec.updatedAt;
+        if (ageMs > FIELD_TTL_MS || rec.consecDenies >= 2) return;
+        const net = Math.max(0, rec.confirms - rec.denies);
+        if (net <= 0) return;
+        out.push({ ...tag, ...rec, net, ageMin: Math.max(0, Math.round(ageMs / 60000)) });
+      });
+      return out.sort((a, b) => b.net - a.net);
+    }
+
+    function voteReport(gameId, tagId, action) {
+      const now = Date.now();
+      const cdKey = `${gameId}:${tagId}:${action}`;
+      const lastVote = state.voteCooldownMap[cdKey] || 0;
+      if (action === 'confirm' && (now - lastVote) < VOTE_COOLDOWN_MS) {
+        const minsLeft = Math.max(1, Math.ceil((VOTE_COOLDOWN_MS - (now - lastVote)) / 60000));
+        showToast(`Already logged this tag (${minsLeft}m cooldown).`, 'info');
+        return;
+      }
+
+      if (!state.fieldReports[gameId]) state.fieldReports[gameId] = {};
+      const rec = state.fieldReports[gameId][tagId] || { confirms: 0, denies: 0, consecDenies: 0, updatedAt: now };
+      const tag = FIELD_TAGS.find(t => t.id === tagId);
+
+      if (action === 'confirm') {
+        rec.confirms += 1;
+        rec.consecDenies = 0;
+        rec.updatedAt = now;
+        state.fieldReports[gameId][tagId] = rec;
+        state.voteCooldownMap[cdKey] = now;
+        showToast(`Logged (Shadow): ${tag ? tag.label : tagId}`, tag && tag.dir === 'neg' ? 'warn' : 'info');
+      } else {
+        rec.denies += 1;
+        rec.consecDenies += 1;
+        rec.updatedAt = now;
+        if (rec.consecDenies >= 2 || (rec.confirms - rec.denies) <= 0) {
+          delete state.fieldReports[gameId][tagId];
+          delete state.voteCooldownMap[`${gameId}:${tagId}:confirm`];
+          showToast(`Cleared "${tag ? tag.label : tagId}"`, 'info');
+        } else {
+          state.fieldReports[gameId][tagId] = rec;
+          showToast(`Flagged fading: ${tag ? tag.label : tagId}`, 'info');
+        }
+      }
+      saveLiveSession();
+      renderAll();
+      evaluateAlerts(false);
+    }
+
+    // =========================================================================
+    // AUDIO (Shared AudioContext + iOS Gesture Unlock) & MULTI-GAME ALERTS
+    // =========================================================================
+    function unlockAudio() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!state.sharedAudioCtx) state.sharedAudioCtx = new AudioCtx();
+        if (state.sharedAudioCtx.state === 'suspended') state.sharedAudioCtx.resume();
+      } catch (e) {}
+    }
+
+    function playChime() {
+      if (!state.soundEnabled) return;
+      try {
+        unlockAudio();
+        const ctx = state.sharedAudioCtx;
+        if (!ctx) return;
+        [587.33, 880].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.11, ctx.currentTime + i * 0.14 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.14 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.14);
+          osc.stop(ctx.currentTime + i * 0.14 + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    function evaluateAlerts(triggerSound = true) {
+      const alerting = state.games
+        .map(g => ({ g, a: evaluateGame(g, 'none') }))
+        .filter(x => x.a.isAlerting)
+        .sort((x, y) => y.a.wpPct - x.a.wpPct);
+
+      const countPill = document.getElementById('alert-count-pill');
+      if (countPill) countPill.textContent = alerting.length;
+      const banner = document.getElementById('alert-banner');
+      if (!banner) return alerting;
+
+      if (!alerting.length) {
+        banner.classList.add('hidden');
+        state.topAlertGameId = null;
+        return alerting;
+      }
+
+      const top = alerting[0];
+      state.topAlertGameId = top.g.id;
+      const extra = alerting.length > 1 ? ` (+${alerting.length - 1} more)` : '';
+      const warn = top.a.cautions.length ? ` · ⚠ ${top.a.cautions[0].short}` : '';
+      const qLbl = top.g.isOT ? 'OT' : `Q${top.g.qtr}`;
+      document.getElementById('alert-banner-text').textContent =
+        `${top.a.trailTeam} -${top.a.deficit} vs ${top.a.leadTeam} (${qLbl} ${formatClock(top.g.clockSec)}) — ${top.a.wpPct.toFixed(1)}% · ${top.a.betAngle.label}${warn}${extra}`;
+      banner.classList.remove('hidden');
+
+      if (triggerSound) {
+        let shouldChime = false;
+        const newlyLocked = [];
+        alerting.forEach(({ g, a }) => {
+          // Suppress alert chimes while leader is actively driving past own 35 (-5.4pp hist. trap)
+          if (a.alertSuppressedByOppDrive) return;
+          const key = `${g.id}-${a.trailTeam}-locked-${g.qtr}`;
+          if (!state.alertedKeys[key]) {
+            state.alertedKeys[key] = true;
+            shouldChime = true;
+            newlyLocked.push({ g, a });
+          }
+        });
+        if (shouldChime) playChime();
+        if (newlyLocked.length && state.notifyEnabled) {
+          newlyLocked.forEach(({ g, a }) => sendBrowserNotification(g, a));
+        }
+      }
+      return alerting;
+    }
+
+    function sendBrowserNotification(g, a) {
+      try {
+        if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+        const qLbl = g.isOT ? 'OT' : `Q${g.qtr}`;
+        new Notification(`LOCKED: ${a.trailTeam} -${a.deficit} (${a.wpPct.toFixed(1)}%)`, {
+          body: `${g.away}@${g.home} · ${qLbl} ${formatClock(g.clockSec)} · ${a.betAngle.label} · ${a.timing.label} · Fair Spd ${a.fairLiveSpread >= 0 ? '+' : ''}${a.fairLiveSpread.toFixed(1)}`,
+          tag: `comeback-${g.id}`
+        });
+      } catch (e) {}
+    }
+
+    async function toggleNotifications() {
+      const btn = document.getElementById('btn-notify-toggle');
+      if (state.notifyEnabled) {
+        state.notifyEnabled = false;
+        if (btn) { btn.textContent = 'Notify: Off'; btn.className = 'btn btn-sm btn-subtle'; }
+        showToast('Browser notifications paused.', 'info');
+        return;
+      }
+      if (typeof Notification === 'undefined') {
+        showToast('Browser notifications not supported in this browser.', 'warn');
+        return;
+      }
+      try {
+        const perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+        if (perm === 'granted') {
+          state.notifyEnabled = true;
+          if (btn) { btn.textContent = 'Notify: On'; btn.className = 'btn btn-sm btn-emerald-soft'; }
+          showToast('Browser notifications enabled for Locked spots.', 'success');
+        } else {
+          showToast('Notification permission denied.', 'warn');
+        }
+      } catch (e) {
+        showToast('Could not enable notifications.', 'warn');
+      }
+    }
+
+    async function toggleWakeLock(forceOff = false) {
+      const btn = document.getElementById('btn-wakelock-toggle');
+      if (forceOff || state.wakeLockActive) {
+        state.wakeLockActive = false;
+        try { if (state.wakeLockSentinel) await state.wakeLockSentinel.release(); } catch (e) {}
+        state.wakeLockSentinel = null;
+        if (btn) { btn.textContent = 'Awake: Off'; btn.className = 'btn btn-sm btn-subtle'; }
+        if (!forceOff) showToast('Screen Wake Lock released.', 'info');
+        return;
+      }
+      if (!navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') {
+        showToast('Screen Wake Lock not supported on this browser.', 'warn');
+        return;
+      }
+      try {
+        state.wakeLockSentinel = await navigator.wakeLock.request('screen');
+        state.wakeLockActive = true;
+        if (btn) { btn.textContent = 'Awake: On'; btn.className = 'btn btn-sm btn-emerald-soft'; }
+        showToast('Screen will stay awake during Live Watch.', 'success');
+      } catch (e) {
+        showToast('Could not acquire Wake Lock.', 'warn');
+      }
+    }
+
+    function scheduleNextPoll() {
+      if (state.watchPollTimer) clearTimeout(state.watchPollTimer);
+      if (!state.liveWatchActive) return;
+      state.pollIntervalMs = computeAdaptivePollMs(state.games);
+      state.watchCountdown = Math.round(state.pollIntervalMs / 1000);
+      state.watchPollTimer = setTimeout(() => { fetchEspnLive(); }, state.pollIntervalMs);
+    }
+
+    // =========================================================================
+    // LIVE ESPN POLLING (Adaptive Cadence + In-Flight Guard + Stale Preservation)
+    // =========================================================================
+    async function enrichLiveSummaries(games) {
+      const now = Date.now();
+      const targets = games
+        .filter(g => {
+          if (g.gameState !== 'in' || !g.espnId) return false;
+          const diff = Math.abs(g.awayScore - g.homeScore);
+          if (diff > 24) return false;
+          const cached = state.summaryCache[g.id];
+          return !cached || (now - cached.fetchedAt) > SUMMARY_TTL_MS;
+        })
+        // Prioritize Q3/Q4 prime-window close games first so 1pm slates never starve close games
+        .sort((a, b) => {
+          const aPrime = (!a.isOT && (a.qtr === 3 || (a.qtr === 4 && a.clockSec >= 240))) ? 0 : 1;
+          const bPrime = (!b.isOT && (b.qtr === 3 || (b.qtr === 4 && b.clockSec >= 240))) ? 0 : 1;
+          if (aPrime !== bPrime) return aPrime - bPrime;
+          return Math.abs(a.awayScore - a.homeScore) - Math.abs(b.awayScore - b.homeScore);
+        })
+        .slice(0, 16);
+
+      if (!targets.length) return false;
+      let updated = false;
+      await Promise.all(targets.map(async g => {
+        let tid = null;
+        try {
+          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          if (ctrl) tid = setTimeout(() => ctrl.abort(), 6000);
+          const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=${encodeURIComponent(g.espnId)}`, {
+            cache: 'no-store',
+            signal: ctrl ? ctrl.signal : undefined
+          });
+          if (tid) clearTimeout(tid);
+          if (!res.ok) return;
+          const data = await res.json();
+          state.summaryCache[g.id] = { fetchedAt: Date.now(), data };
+          const parsed = parseEspnSummaryPayload(data, g.away, g.home);
+          g.boxStats = parsed;
+          if (parsed.referee) g.referee = parsed.referee;
+          if (typeof parsed.isIndoor === 'boolean') g.isIndoor = parsed.isIndoor;
+          if (typeof parsed.weatherTemp === 'number') g.weatherTemp = parsed.weatherTemp;
+          if (typeof parsed.weatherWind === 'number') g.weatherWind = parsed.weatherWind;
+          if (parsed.weatherCond) g.weatherCond = parsed.weatherCond;
+          updated = true;
+        } catch (e) {
+          if (tid) clearTimeout(tid);
+        }
+      }));
+      return updated;
+    }
+
+    async function fetchEspnLive() {
+      if (state.liveFetchInFlight) return;
+      state.liveFetchInFlight = true;
+      const msg = document.getElementById('espn-status-msg');
+      const strip = document.getElementById('espn-strip');
+      const stripDot = document.getElementById('espn-strip-dot');
+      if (state.games.length === 0) state.liveFetchState = 'loading';
+      state.liveErrorMsg = '';
+      if (msg && state.games.length === 0) msg.textContent = 'Syncing live NFL scoreboard & box scores from ESPN...';
+
+      const t0 = Date.now();
+      let timerId = null;
+      try {
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        if (controller) timerId = setTimeout(() => controller.abort(), 8000);
+        const res = await fetch('https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard', {
+          cache: 'no-store',
+          signal: controller ? controller.signal : undefined
+        });
+        if (timerId) clearTimeout(timerId);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const events = data.events || [];
+        const wkNum = data.week && data.week.number;
+        state.currentWeekLabel = wkNum ? `Week ${wkNum}` : `Week (${new Date().toLocaleDateString([], { month: 'short', day: 'numeric' })})`;
+        state.liveLatencyMs = Date.now() - t0;
+        state.liveFetchState = 'connected';
+        state.liveStale = false;
+        if (strip) { strip.classList.remove('strip-amber'); strip.classList.add('strip-blue'); }
+        if (stripDot) { stripDot.classList.remove('dot-amber'); stripDot.classList.add('dot-emerald'); }
+
+        const syncEl = document.getElementById('watch-last-sync');
+        if (syncEl) syncEl.textContent = `Last: ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })} (${state.liveLatencyMs}ms)`;
+
+        const mapped = events.map(mapEspnEventToGame);
+        const liveCount = mapped.filter(g => g.gameState === 'in').length;
+        const preCount = mapped.filter(g => g.gameState === 'pre').length;
+        const postCount = mapped.filter(g => g.gameState === 'post').length;
+
+        state.games = mapped;
+        const nextPollSec = Math.round(computeAdaptivePollMs(mapped) / 1000);
+        const cadenceLbl = nextPollSec === 30 ? '30s (Q3/Q4)' : nextPollSec === 90 ? '90s (Q1/Q2)' : '5m (idle)';
+        if (msg) {
+          msg.textContent = liveCount > 0
+            ? `LIVE ${state.currentWeekLabel} · ${liveCount} active (${preCount} upcoming · ${postCount} final) · Poll ${cadenceLbl}`
+            : `Armed (${state.currentWeekLabel}) · 0 live (${preCount} scheduled · ${postCount} final) · Poll ${cadenceLbl}.`;
+        }
+        pushWpHistory();
+        renderAll();
+        evaluateAlerts(liveCount > 0);
+
+        if (liveCount > 0 && state.liveWatchActive) {
+          const enriched = await enrichLiveSummaries(state.games);
+          if (enriched && state.liveWatchActive) {
+            applyEnrichment(state.games);
+            renderAll();
+            evaluateAlerts(true);
+          }
+        }
+      } catch (e) {
+        if (timerId) clearTimeout(timerId);
+        state.liveErrorMsg = e && e.name === 'AbortError' ? 'Request timed out (8s)' : (e && e.message) || 'Network unavailable';
+        // Preserve existing slate on transient errors instead of blanking the board!
+        if (state.games.length > 0) {
+          state.liveStale = true;
+          if (strip) { strip.classList.remove('strip-blue'); strip.classList.add('strip-amber'); }
+          if (stripDot) { stripDot.classList.remove('dot-emerald'); stripDot.classList.add('dot-amber'); }
+          if (msg) msg.textContent = `Sync failed (${state.liveErrorMsg}) — showing cached slate, retrying soon.`;
+        } else {
+          state.liveFetchState = 'error';
+          if (msg) msg.textContent = `ESPN live feed unreachable (${state.liveErrorMsg}) — auto-retrying.`;
+        }
+        renderAll();
+        evaluateAlerts(false);
+      } finally {
+        state.liveFetchInFlight = false;
+        if (state.liveWatchActive) scheduleNextPoll();
+      }
+    }
+
+    function setLiveWatch(active) {
+      if (state.watchPollTimer) clearTimeout(state.watchPollTimer);
+      if (state.watchTickTimer) clearInterval(state.watchTickTimer);
+      state.liveWatchActive = active;
+      state.feedMode = active ? 'espn' : 'sim';
+
+      const strip = document.getElementById('espn-strip');
+      const btn = document.getElementById('btn-live-watch');
+      const txt = document.getElementById('live-watch-text');
+      const lbl = document.getElementById('feed-label');
+      const dot = document.getElementById('feed-dot');
+
+      if (active) {
+        unlockAudio(); // Unlock Web Audio on user gesture for iOS Safari chimes
+        toggleSim(false);
+        state.games = [];
+        state.liveFetchState = 'loading';
+        state.liveStale = false;
+        loadLiveSession();
+        strip.classList.remove('hidden');
+        txt.textContent = 'Stop Watch';
+        btn.className = 'btn btn-danger';
+        lbl.textContent = 'Live ESPN';
+        dot.className = 'dot dot-emerald live-dot';
+        state.watchCountdown = 30;
+        renderAll();
+        evaluateAlerts(false);
+        fetchEspnLive();
+        state.watchTickTimer = setInterval(() => {
+          state.watchCountdown = Math.max(1, state.watchCountdown - 1);
+          const cd = document.getElementById('watch-countdown');
+          if (cd) cd.textContent = `Next: ${state.watchCountdown}s`;
+        }, 1000);
+      } else {
+        toggleWakeLock(true);
+        strip.classList.add('hidden');
+        txt.textContent = 'Live Watch';
+        btn.className = 'btn btn-primary';
+        lbl.textContent = 'Demo Sim';
+        dot.className = 'dot dot-blue';
+        state.currentWeekLabel = 'Demo';
+        state.liveFetchState = 'idle';
+        state.liveStale = false;
+        state.games = createInitialSlate();
+        state.prevWpMap = {};
+        state.smoothedWpMap = {};
+        state.windowState = {};
+        state.lastStateSigMap = {};
+        state.wpHistoryMap = {};
+        seedFieldReports();
+        seedWpHistory();
+        syncAuditLedger();
+        renderAll();
+        evaluateAlerts(false);
+      }
+    }
+
+    function stepSim() {
+      state.games.forEach(g => {
+        if (g.finished) return;
+        const burn = 25 + Math.floor(Math.random() * 35);
+        g.clockSec -= burn;
+        if (g.clockSec <= 0) {
+          if (g.qtr < 4) { g.qtr += 1; g.clockSec = 900; }
+          else { g.clockSec = 0; g.finished = true; g.gameState = 'post'; g.lastPlay = 'FINAL — Game complete.'; return; }
+        }
+        const roll = Math.random();
+        if (roll < 0.24) {
+          const yds = 12 + Math.floor(Math.random() * 18);
+          g.yardline100 = Math.max(5, g.yardline100 - yds);
+          g.down = 1; g.ydstogo = 10;
+          g.lastPlay = `${g.possession === 'away' ? g.away : g.home} ${yds}-yd pass completion (1st & 10).`;
+          if (g.yardline100 <= 12 && Math.random() < 0.55) {
+            if (g.possession === 'away') g.awayScore += 7; else g.homeScore += 7;
+            g.possession = g.possession === 'away' ? 'home' : 'away';
+            g.yardline100 = 75; g.down = 1; g.ydstogo = 10;
+            g.lastPlay = `TOUCHDOWN! Score now ${g.away} ${g.awayScore} – ${g.homeScore} ${g.home}.`;
+          }
+        } else if (roll < 0.44) {
+          g.possession = g.possession === 'away' ? 'home' : 'away';
+          g.yardline100 = 72; g.down = 1; g.ydstogo = 10;
+          g.lastPlay = `Drive stalls — possession flips to ${g.possession === 'away' ? g.away : g.home}.`;
+        } else {
+          g.down = Math.min(4, g.down + 1);
+          g.ydstogo = Math.max(1, g.ydstogo - Math.floor(Math.random() * 5));
+          g.lastPlay = `Short gain; ${g.down}${g.down === 2 ? 'nd' : g.down === 3 ? 'rd' : 'th'} & ${g.ydstogo}.`;
+        }
+      });
+      pushWpHistory();
+      renderAll();
+      evaluateAlerts(true);
+    }
+
+    function toggleSim(force) {
+      const next = typeof force === 'boolean' ? force : !state.simRunning;
+      if (state.simTimer) clearInterval(state.simTimer);
+      state.simRunning = next;
+      const btn = document.getElementById('btn-sim-toggle');
+      if (btn) {
+        btn.innerHTML = next ? `${ICONS.pause}<span>Pause</span>` : `${ICONS.play}<span>Auto Sim</span>`;
+      }
+      if (next) state.simTimer = setInterval(stepSim, 2600);
+    }
+
+    // =========================================================================
+    // PERSONAL LIVE LINE & LLV (2-Way Power Devig + Spread + t+5 Follow-Up)
+    // =========================================================================
+    function loadPersonalLog() {
+      try {
+        const raw = localStorage.getItem('comeback_ticker_llv_v1');
+        if (raw) state.personalLog = JSON.parse(raw) || [];
+      } catch (e) {}
+    }
+
+    function savePersonalLog() {
+      try {
+        // Fixed truncation bug: unshift() puts newest at index 0, so slice(0, 150) retains newest!
+        localStorage.setItem('comeback_ticker_llv_v1', JSON.stringify(state.personalLog.slice(0, 150)));
+      } catch (e) {}
+    }
+
+    function logPriceNote(gameId, overrides) {
+      const g = state.games.find(x => x.id === gameId);
+      if (!g) return null;
+      const mlRaw = overrides ? overrides.sideML : (document.getElementById('drawer-ml-input') || {}).value;
+      const oppRaw = overrides ? overrides.oppML : (document.getElementById('drawer-opp-ml-input') || {}).value;
+      const spreadRaw = overrides ? overrides.liveSpread : (document.getElementById('drawer-spread-input') || {}).value;
+
+      const sideML = parseInt(mlRaw, 10);
+      if (!isValidAmericanOdds(sideML)) {
+        showToast('Enter valid American odds (e.g. +280 or -115).', 'warn');
+        return null;
+      }
+      const oppML = oppRaw !== undefined && String(oppRaw).trim() !== '' ? parseInt(oppRaw, 10) : null;
+      if (oppML !== null && !isValidAmericanOdds(oppML)) {
+        showToast('Opposite ML must be valid American odds (e.g. -360).', 'warn');
+        return null;
+      }
+      const liveSpread = spreadRaw !== undefined && String(spreadRaw).trim() !== '' ? parseFloat(spreadRaw) : null;
+
+      const a = evaluateGame(g, 'none');
+      const pe = computePriceEdge(a.wpPct, sideML, oppML);
+      const fairT0 = pe.fairBookPct;
+      const devigMode = pe.devigMode;
+      const rec = {
+        id: 'p-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        gameId: g.id,
+        matchup: `${g.away}@${g.home}`,
+        trail: a.trailTeam,
+        wp: Number(a.wpPct.toFixed(1)),
+        viability: a.rallyIndex,
+        mlT0: sideML,
+        oppMlT0: oppML,
+        liveSpread: Number.isFinite(liveSpread) ? liveSpread : null,
+        fairT0,
+        edgePct: pe.edgePct,
+        evPct: pe.evPct,
+        devigMode,
+        mlT5: null,
+        fairT5: null,
+        llvBps: null,
+        tags: a.reports.map(r => r.label).join('; ')
+      };
+      state.personalLog.unshift(rec);
+      savePersonalLog();
+      const sign = sideML > 0 ? '+' : '';
+      showToast(`Logged ${a.trailTeam} ${sign}${sideML} · Edge ${pe.edgePct >= 0 ? '+' : ''}${pe.edgePct}% (EV ${pe.evPct >= 0 ? '+' : ''}${pe.evPct}%)`, pe.evPct >= 2 ? 'success' : 'info');
+      if (state.inspectedGameId === gameId) renderDrawer(gameId);
+      return rec;
+    }
+
+    function recordT5Line(logId, mlT5Val, oppT5Val) {
+      const rec = state.personalLog.find(x => x.id === logId);
+      if (!rec) return null;
+      const ml5 = parseInt(mlT5Val, 10);
+      if (!isValidAmericanOdds(ml5)) {
+        showToast('Enter valid t+5 American odds (e.g. +210 or -120).', 'warn');
+        return null;
+      }
+      const opp5 = oppT5Val !== undefined && String(oppT5Val).trim() !== '' ? parseInt(oppT5Val, 10) : null;
+      const fair5Prob = (opp5 !== null && isValidAmericanOdds(opp5)) ? devigPower(ml5, opp5) : estimateFairSingleSide(ml5, 0.06);
+      rec.mlT5 = ml5;
+      rec.fairT5 = Number((fair5Prob * 100).toFixed(2));
+      // Positive LLV = market moved in our favor (trailing team's fair probability rose after t0!)
+      rec.llvBps = Math.round((rec.fairT5 - rec.fairT0) * 100);
+      savePersonalLog();
+      showToast(`Recorded t+5 (${ml5 > 0 ? '+' : ''}${ml5}): LLV ${rec.llvBps >= 0 ? '+' : ''}${rec.llvBps} bps`, rec.llvBps >= 0 ? 'success' : 'warn');
+      if (state.inspectedGameId) renderDrawer(state.inspectedGameId);
+      return rec;
+    }
+
+    function exportLogCsv() {
+      if (!state.personalLog.length) { showToast('No line snapshots logged yet.', 'warn'); return; }
+      const hdr = 'time,matchup,trailTeam,sustainedWP,rallyIndex,mlT0,oppMlT0,liveSpread,powerFairT0,edgePct,evPct,devigMode,mlT5,fairT5,llvBps,tags';
+      const rows = state.personalLog.map(r => [
+        r.time, r.matchup, r.trail, r.wp, r.viability ?? '', r.mlT0, r.oppMlT0 ?? '',
+        r.liveSpread ?? '', r.fairT0, r.edgePct ?? '', r.evPct ?? '', r.devigMode || 'est-6%',
+        r.mlT5 ?? '', r.fairT5 ?? '', r.llvBps ?? '', r.tags || ''
+      ].map(csvEscape).join(','));
+      downloadCsv([hdr, ...rows].join('\n'), 'comeback_ticker_llv_log.csv');
+      showToast('Exported Live Line Value CSV', 'success');
+    }
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-container');
+      if (!box) return;
+      const el = document.createElement('div');
+      el.className = `toast ${type === 'success' ? 'toast-success' : type === 'warn' ? 'toast-warn' : 'toast-info'}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    // =========================================================================
+    // RENDERING — TICKER BOARD, GAME INSPECTOR & AUDIT DRAWER
+    // =========================================================================
+    function renderAll() {
+      renderTickerRows();
+      if (state.inspectedGameId) renderDrawer(state.inspectedGameId);
+      if (state.auditOpen) renderAuditDrawer();
+      updateAuditBadge();
+    }
+
+    function renderTickerRows() {
+      const container = document.getElementById('ticker-rows');
+      if (!container) return;
+      let items = state.games.map(g => ({ g, a: evaluateGame(g, 'none') }));
+
+      if (state.filter === 'alert') items = items.filter(x => x.a.isAlerting);
+      else if (state.filter === 'ml') items = items.filter(x => !x.g.finished && x.a.betAngle.kind === 'ml');
+      else if (state.filter === 'hedge') items = items.filter(x => !x.g.finished && x.a.betAngle.kind === 'hedge');
+      else if (state.filter === 'optimal') items = items.filter(x => !x.g.finished && x.a.timing.optimal);
+
+      const stateRank = g => (g.gameState === 'in' || !g.gameState) ? 0 : g.gameState === 'pre' ? 1 : 2;
+      items.sort((x, y) => {
+        const rx = stateRank(x.g), ry = stateRank(y.g);
+        if (rx !== ry) return rx - ry;
+        if (x.g.finished !== y.g.finished) return x.g.finished ? 1 : -1;
+        if (state.sort === 'viability') return y.a.viabilityScore - x.a.viabilityScore;
+        if (state.sort === 'momentum') return y.a.deltaPct - x.a.deltaPct;
+        if (state.sort === 'deficit') return x.a.deficit - y.a.deficit;
+        return y.a.wpPct - x.a.wpPct;
+      });
+
+      if (!items.length) {
+        if (state.liveWatchActive && state.liveFetchState === 'loading') {
+          container.innerHTML = `<div class="mono t2" style="padding:44px 16px;text-align:center;font-size:12px;">Connecting to ESPN live NFL scoreboard...</div>`;
+        } else if (state.liveWatchActive && state.liveFetchState === 'error') {
+          container.innerHTML = `
+            <div style="padding:44px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;">
+              <div class="t1" style="font-weight:600;font-size:14px;">Live ESPN Feed Unreachable</div>
+              <p class="t3" style="margin:0;max-width:420px;font-size:12px;">Could not reach ESPN's live scoreboard (${escHtml(state.liveErrorMsg)}). Live Watch will auto-retry every 30s.</p>
+              <div style="display:flex;gap:8px;padding-top:4px;">
+                <button id="btn-empty-retry" type="button" class="btn btn-sm btn-primary">Retry Live Feed</button>
+                <button id="btn-empty-demo" type="button" class="btn btn-sm btn-subtle">Return to Demo Slate</button>
+              </div>
+            </div>`;
+          const rBtn = document.getElementById('btn-empty-retry');
+          const dBtn = document.getElementById('btn-empty-demo');
+          if (rBtn) rBtn.addEventListener('click', fetchEspnLive);
+          if (dBtn) dBtn.addEventListener('click', () => setLiveWatch(false));
+        } else if (state.liveWatchActive && state.games.length === 0) {
+          container.innerHTML = `<div class="t2" style="padding:44px 16px;text-align:center;font-size:12px;">0 NFL games scheduled or active on ESPN right now — armed and polling every 30s.</div>`;
+        } else {
+          container.innerHTML = `<div class="t3" style="padding:36px 16px;text-align:center;font-size:12px;">No games match this filter right now.</div>`;
+        }
+        return;
+      }
+
+      container.innerHTML = items.map(({ g, a }) => {
+        const deltaUp = a.deltaPct > 0.15;
+        const deltaDown = a.deltaPct < -0.15;
+        const deltaStr = deltaUp ? `▲ +${a.deltaPct.toFixed(1)}%` : deltaDown ? `▼ ${a.deltaPct.toFixed(1)}%` : '— 0.0%';
+        const deltaCls = deltaUp ? 'text-emerald' : deltaDown ? 'text-rose' : 't3';
+        const topChip = a.reports[0] || null;
+        const topInj = a.liveInjuries && a.liveInjuries[0] ? a.liveInjuries[0] : null;
+        const isCautionSpot = a.isAlerting && (a.cautions.length > 0 || (topInj && topInj.dir === 'neg'));
+        const wpCls = isCautionSpot ? 'text-amber' : a.isAlerting ? 'text-emerald' : a.wpPct >= 18 ? 'text-blue' : 't2';
+        const sparkStroke = isCautionSpot ? '#f59e0b' : a.isAlerting ? '#10b981' : '#3b82f6';
+        const rowHighlight = isCautionSpot ? 'row-caution' : a.isAlerting ? 'row-locked' : a.windowStatus === 'BUILDING' ? 'row-building' : '';
+
+        const spotBadge = isCautionSpot
+          ? '<span class="mono text-amber nowrap" style="font-size:10px;font-weight:700;">CAUTION LOCK</span>'
+          : a.isAlerting
+            ? '<span class="mono text-emerald nowrap" style="font-size:10px;font-weight:700;">LOCKED SPOT</span>'
+            : a.windowStatus === 'BUILDING'
+              ? '<span class="mono text-blue nowrap" style="font-size:10px;font-weight:600;">BUILDING (1/2)</span>'
+              : '<span class="mono t3 nowrap" style="font-size:10px;">Monitoring</span>';
+
+        const clockHtml = a.isPregame
+          ? '<span class="text-blue">UPCOMING</span>'
+          : g.finished
+            ? '<span class="t3">FINAL</span>'
+            : g.isHalftime
+              ? '<span class="text-emerald">HALF</span>'
+              : `<span>${g.isOT ? 'OT' : 'Q' + g.qtr}</span> <span class="t2">${formatClock(g.clockSec)}</span>`;
+
+        const showAwayPoss = !a.isPregame && !g.finished && g.possession === 'away';
+        const showHomePoss = !a.isPregame && !g.finished && g.possession === 'home';
+
+        return `
+          <div data-open-game="${escHtml(g.id)}" tabindex="0" role="button" aria-label="Inspect ${escHtml(g.away)} at ${escHtml(g.home)}" class="ticker-row tabular ${rowHighlight}">
+            <div class="cell-clock">
+              <div class="mono t1" style="font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                ${clockHtml}
+                ${!a.isPregame && !g.finished && !a.tied ? `<span class="t3" style="font-size:10px;">· ${escHtml(a.trailTeam)} -${a.deficit}</span>` : ''}
+                ${!a.isPregame && !g.finished && a.tied ? `<span class="t3" style="font-size:10px;">· TIED</span>` : ''}
+              </div>
+              <span class="mono t3 truncate" style="font-size:11px;">${escHtml(formatSituation(g))}</span>
+            </div>
+
+            <div class="cell-matchup">
+              <div class="team-line ${a.trailSide === 'away' && !a.tied ? 'is-dog' : ''}">
+                <div class="team-id">
+                  <span>${escHtml(g.away)}</span>
+                  ${showAwayPoss ? '<span class="dot dot-amber" title="Possession"></span>' : ''}
+                  ${a.trailSide === 'away' && !a.tied ? '<span class="dog-tag">DOG</span>' : ''}
+                </div>
+                <span class="mono">${g.awayScore}</span>
+              </div>
+              <div class="team-line ${a.trailSide === 'home' && !a.tied ? 'is-dog' : ''}">
+                <div class="team-id">
+                  <span>${escHtml(g.home)}</span>
+                  ${showHomePoss ? '<span class="dot dot-amber" title="Possession"></span>' : ''}
+                  ${a.trailSide === 'home' && !a.tied ? '<span class="dog-tag">DOG</span>' : ''}
+                </div>
+                <span class="mono">${g.homeScore}</span>
+              </div>
+            </div>
+
+            <div class="cell-rate">
+              ${a.isPregame ? `<div class="mono t3" style="font-size:12px;">Awaiting kickoff</div>` : `
+                <div style="min-width:0;">
+                  <div style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;">
+                    <span class="rate-big ${wpCls}">${a.wpPct.toFixed(1)}%</span>
+                    <span class="delta-txt ${deltaCls} nowrap">${deltaStr}</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:6px;margin-top:2px;flex-wrap:wrap;">
+                    ${spotBadge}
+                    ${!g.finished ? `<span class="badge badge-sm ${a.viabilityGrade.cls}" title="Objective Rally Index (predicts ≥45% WP hedge reach)">R${a.rallyIndex} · ${a.viabilityGrade.grade}</span>` : ''}
+                  </div>
+                </div>
+                <div class="spark-wrap">${renderSparklineSvg(state.wpHistoryMap[g.id], sparkStroke)}</div>
+              `}
+            </div>
+
+            <div class="cell-angle">
+              ${!a.isPregame && !g.finished && ['ml', 'hedge', 'caution', 'watch', 'hold', 'longshot'].includes(a.betAngle.kind)
+                ? `<span class="badge badge-sm ${a.betAngle.cls}">${escHtml(a.betAngle.label)}</span>`
+                : ''}
+              <span class="badge ${a.timing.cls}">${escHtml(a.timing.label)}</span>
+            </div>
+
+            <div class="cell-notes">
+              ${topInj ? `
+                <span class="badge ${topInj.dir === 'neg' ? 'b-rose' : 'b-emerald'}" title="${escHtml(topInj.impactLabel + ': ' + topInj.text)}">
+                  + ${escHtml(topInj.team)} ${escHtml(topInj.player)} (${escHtml(topInj.status)})
+                </span>
+              ` : (topChip ? `
+                <span class="chip-pill ${topChip.dir === 'neg' ? 'b-rose' : 'b-blue'}">
+                  <span class="truncate">${topChip.dir === 'neg' ? '⚠' : '▲'} ${escHtml(topChip.short)} · ${topChip.net}</span>
+                  <button type="button" data-v-game="${escHtml(g.id)}" data-v-tag="${escHtml(topChip.id)}" data-v-act="confirm" class="chip-vote" title="Confirm">+1</button>
+                  <button type="button" data-v-game="${escHtml(g.id)}" data-v-tag="${escHtml(topChip.id)}" data-v-act="deny" class="chip-vote" title="Not seeing it">×</button>
+                </span>
+              ` : `<span class="mono t3 nowrap" style="font-size:10px;">No notes</span>`)}
+              <button type="button" data-open-btn="${escHtml(g.id)}" class="btn btn-xs btn-subtle mono" title="Log eye-test note">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-open-game]').forEach(row => {
+        row.addEventListener('click', () => openDrawer(row.dataset.openGame));
+        row.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDrawer(row.dataset.openGame); }
+        });
+      });
+      container.querySelectorAll('[data-open-btn]').forEach(btn => {
+        btn.addEventListener('click', e => { e.stopPropagation(); openDrawer(btn.dataset.openBtn); });
+      });
+      container.querySelectorAll('.chip-vote').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          voteReport(btn.dataset.vGame, btn.dataset.vTag, btn.dataset.vAct);
+        });
+      });
+    }
+
+    function openDrawer(gameId) {
+      closeAuditDrawer(false);
+      state.inspectedGameId = gameId;
+      renderDrawer(gameId);
+      document.getElementById('drawer-backdrop').classList.remove('hidden');
+      document.body.classList.add('drawer-locked');
+      const d = document.getElementById('game-drawer');
+      d.classList.remove('drawer-closed');
+      d.classList.add('drawer-open');
+    }
+
+    function closeDrawer(hideBackdrop = true) {
+      state.inspectedGameId = null;
+      const d = document.getElementById('game-drawer');
+      d.classList.remove('drawer-open');
+      d.classList.add('drawer-closed');
+      if (hideBackdrop && !state.auditOpen) {
+        document.getElementById('drawer-backdrop').classList.add('hidden');
+        document.body.classList.remove('drawer-locked');
+      }
+    }
+
+    function openAuditDrawer() {
+      closeDrawer(false);
+      state.auditOpen = true;
+      state.confirmResetAudit = false;
+      renderAuditDrawer();
+      document.getElementById('drawer-backdrop').classList.remove('hidden');
+      document.body.classList.add('drawer-locked');
+      const d = document.getElementById('audit-drawer');
+      d.classList.remove('drawer-closed');
+      d.classList.add('drawer-open');
+    }
+
+    function closeAuditDrawer(hideBackdrop = true) {
+      state.auditOpen = false;
+      state.confirmResetAudit = false;
+      const d = document.getElementById('audit-drawer');
+      d.classList.remove('drawer-open');
+      d.classList.add('drawer-closed');
+      if (hideBackdrop && !state.inspectedGameId) {
+        document.getElementById('drawer-backdrop').classList.add('hidden');
+        document.body.classList.remove('drawer-locked');
+      }
+    }
+
+    function renderDrawer(gameId) {
+      const g = state.games.find(x => x.id === gameId);
+      if (!g) return;
+      const a = evaluateGame(g, 'none');
+      document.getElementById('drawer-title').textContent = `${g.away} ${g.awayScore} – ${g.homeScore} ${g.home}`;
+
+      let subTxt = '';
+      if (a.isPregame) subTxt = `UPCOMING · ${g.kickoffLabel || 'Scheduled'} · Pregame line ${g.away} ${(g.pregameSpreadAway || 0) >= 0 ? '+' : ''}${g.pregameSpreadAway || 0}`;
+      else if (g.finished) subTxt = 'FINAL';
+      else if (a.tied) subTxt = `${g.isOT ? 'OT' : 'Q' + g.qtr} · ${formatClock(g.clockSec)} · Tied`;
+      else subTxt = `${g.isOT ? 'OT' : 'Q' + g.qtr} · ${formatClock(g.clockSec)} · ${a.trailTeam} trailing by ${a.deficit}`;
+      document.getElementById('drawer-sub').textContent = subTxt;
+
+      const gameLogs = state.personalLog.filter(x => x.gameId === g.id).slice(0, 4);
+      const espnLine = a.espnTrailWpPct !== null
+        ? `<div class="mono t3" style="font-size:10px;margin-top:4px;">ESPN Baseline: ${a.espnTrailWpPct.toFixed(1)}% · Divergence: <span class="${a.espnEdgePct >= 0 ? 'text-emerald' : 'text-rose'}" style="font-weight:600;">${a.espnEdgePct >= 0 ? '+' : ''}${a.espnEdgePct.toFixed(1)}%</span></div>`
+        : '';
+
+      document.getElementById('drawer-body').innerHTML = `
+        <div class="card-box tabular" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+            <div>
+              <div class="t3" style="font-size:11px;">${escHtml(a.trailTeam)} Sustained Comeback Rate</div>
+              <div style="display:flex;align-items:baseline;gap:8px;margin-top:4px;flex-wrap:wrap;">
+                <span class="rate-xl ${a.isAlerting ? 'text-emerald' : 'text-blue'}">${a.isPregame ? '—' : a.wpPct.toFixed(1) + '%'}</span>
+                ${!a.isPregame && !g.finished ? `<span class="badge ${a.viabilityGrade.cls}" title="Predicts ≥45% WP rally/hedge reach">Rally ${a.rallyIndex} (${a.viabilityGrade.grade})</span>` : ''}
+              </div>
+              ${espnLine}
+              ${!a.isPregame && !g.finished ? `<div class="mono t3" style="font-size:10px;margin-top:3px;">Fair Spread: <strong class="t1">${escHtml(a.trailTeam)} ${a.fairLiveSpread >= 0 ? '+' : ''}${a.fairLiveSpread.toFixed(1)}</strong> · Break-Even ML: <strong class="t1">${a.breakEvenML > 0 ? '+' : ''}${a.breakEvenML}</strong></div>` : ''}
+            </div>
+            <div>${renderSparklineSvg(state.wpHistoryMap[g.id], a.isAlerting ? '#10b981' : '#3b82f6')}</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <span class="badge ${a.betAngle.cls}">${escHtml(a.betAngle.label)}</span>
+            <span class="badge ${a.timing.cls}">${escHtml(a.timing.label)}</span>
+          </div>
+          <div class="t2" style="font-size:11px;line-height:1.45;">${escHtml(a.betAngle.note)}</div>
+        </div>
+
+        <div class="grid-2 mono" style="font-size:11px;">
+          <div class="card-box" style="padding:9px 10px;">
+            <div class="t3" style="font-size:9px;text-transform:uppercase;">Active QB (${escHtml(a.contextMeta.qbSource)})</div>
+            <div class="t1 truncate" style="font-weight:600;margin-top:2px;">${escHtml(a.contextMeta.qbName)} (${a.contextMeta.qbEpa >= 0 ? '+' : ''}${a.contextMeta.qbEpa.toFixed(2)})</div>
+          </div>
+          <div class="card-box" style="padding:9px 10px;">
+            <div class="t3" style="font-size:9px;text-transform:uppercase;">Ref (Shadow) &amp; Weather</div>
+            <div class="t1 truncate" style="font-weight:600;margin-top:2px;">${escHtml(a.contextMeta.referee || 'Crew TBD')} · ${a.contextMeta.isIndoor ? 'Dome' : (a.contextMeta.adverseWx ? 'Adv Wx' : 'Clear')}</div>
+          </div>
+        </div>
+
+        ${a.pillars.length ? `
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span class="t1" style="font-size:11px;font-weight:600;">5-Pillar Objective Rally Index (Hedge Reach)</span>
+              <span class="mono t3" style="font-size:10px;">${g.boxStats && g.boxStats.liveVerified ? 'Live ESPN Box Score' : 'nflverse Priors'}</span>
+            </div>
+            <div class="card-box" style="display:flex;flex-direction:column;gap:10px;">
+              ${a.pillars.map(p => {
+                const pct = Math.round((p.score / p.max) * 100);
+                const barCls = pct >= 70 ? 'fill-emerald' : pct >= 48 ? 'fill-blue' : 'fill-amber';
+                return `
+                  <div style="display:flex;flex-direction:column;gap:4px;">
+                    <div style="display:flex;justify-content:space-between;font-size:11px;">
+                      <span class="t1" style="font-weight:500;">${escHtml(p.name)}</span>
+                      <span class="mono t2">${p.score}/${p.max}</span>
+                    </div>
+                    <div class="bar-track"><div class="bar-fill ${barCls}" style="width:${pct}%;"></div></div>
+                    <div class="t3" style="font-size:10px;">${escHtml(p.detail)}</div>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        ${a.liveInjuries.length ? `
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div class="t1" style="font-size:11px;font-weight:600;">Live ESPN Injury Scanner (Drive PBP)</div>
+            ${a.liveInjuries.map(inj => `
+              <div class="${inj.dir === 'neg' ? 'b-rose' : 'b-emerald'}" style="padding:8px 10px;border-radius:10px;border:1px solid;display:flex;flex-direction:column;gap:3px;">
+                <div class="mono" style="font-size:11px;font-weight:700;">${escHtml(inj.team)} · ${escHtml(inj.player)} [${escHtml(inj.status)}]${inj.clockLabel ? ' · ' + escHtml(inj.clockLabel) : ''}</div>
+                <div style="font-size:10px;opacity:0.9;">${escHtml(inj.impactLabel)} — ${escHtml(inj.text)}</div>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="t2" style="font-size:11px;font-weight:600;">Game Context</div>
+          <p class="card-box t1" style="margin:0;line-height:1.5;">${escHtml(g.lastPlay)}</p>
+          <ul style="margin:0;padding-left:16px;display:flex;flex-direction:column;gap:4px;" class="t2">
+            ${a.drivers.map(d => `<li>${escHtml(d)}</li>`).join('')}
+          </ul>
+        </div>
+
+        <div class="section-sep" style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span class="t1" style="font-size:11px;font-weight:600;">Eye-Test Field Notes (Local · Shadow 0% WP)</span>
+            <span class="mono t3" style="font-size:10px;">15m decay · 2× prune</span>
+          </div>
+          <div class="field-grid">
+            ${FIELD_TAGS.map(t => {
+              const active = a.reports.find(r => r.id === t.id);
+              const cnt = active ? active.net : 0;
+              const isNeg = t.dir === 'neg';
+              const boxCls = cnt > 0 ? (isNeg ? 'b-rose' : 'b-blue') : 'subtle t2';
+              return `
+                <div class="${boxCls}" style="padding:8px 10px;border-radius:10px;border:1px solid;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                  <div style="min-width:0;">
+                    <div class="truncate" style="font-weight:600;font-size:11px;">${isNeg ? '⚠' : '▲'} ${escHtml(t.label)}</div>
+                    <div class="mono" style="font-size:10px;opacity:0.8;margin-top:2px;">${cnt > 0 ? `${cnt} logged · ${active.ageMin}m` : (isNeg ? 'Caution Flag' : 'Shadow Tag')}</div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+                    <button type="button" data-d-tag="${escHtml(t.id)}" data-d-act="confirm" class="btn-d-vote btn btn-xs btn-subtle mono" title="${escHtml(t.desc)}">+1</button>
+                    ${cnt > 0 ? `<button type="button" data-d-tag="${escHtml(t.id)}" data-d-act="deny" class="btn-d-vote btn btn-xs btn-subtle mono" title="Clear">×</button>` : ''}
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="section-sep" style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span class="t1" style="font-size:11px;font-weight:600;">Price Edge &amp; 2-Way Power-Devig LLV Logger</span>
+            <button id="btn-export-log" type="button" class="mono text-blue" style="font-size:10px;font-weight:600;">Export CSV (${state.personalLog.length})</button>
+          </div>
+          <div class="grid-3">
+            <input id="drawer-ml-input" type="number" inputmode="numeric" placeholder="${escHtml(a.trailTeam)} ML (+280 / -115)" class="input-field" aria-label="Trailing team moneyline" />
+            <input id="drawer-opp-ml-input" type="number" inputmode="numeric" placeholder="Opp ML (-360 opt)" class="input-field" aria-label="Leading team moneyline" />
+            <input id="drawer-spread-input" type="number" step="0.5" inputmode="decimal" placeholder="Live Spd (+4.5 opt)" class="input-field" aria-label="Live spread" />
+          </div>
+          <div id="drawer-price-edge-preview" class="mono t3" style="font-size:10px;min-height:14px;">Enter book ML above for live Price Edge vs. Model (${a.wpPct.toFixed(1)}% · Break-Even ${a.breakEvenML !== null ? (a.breakEvenML > 0 ? '+' : '') + a.breakEvenML : '—'}).</div>
+          <button id="btn-log-price" type="button" class="btn btn-primary" style="width:100%;">Log t₀ Snapshot (Power Devig)</button>
+
+          ${gameLogs.map(l => `
+            <div class="card-box mono" style="padding:8px 10px;font-size:10px;display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;justify-content:space-between;gap:8px;">
+                <span class="t1">${escHtml(l.time)} · ${escHtml(l.trail)} ${l.mlT0 > 0 ? '+' : ''}${l.mlT0}${l.oppMlT0 != null ? ` / ${l.oppMlT0 > 0 ? '+' : ''}${l.oppMlT0}` : ''}${l.liveSpread != null ? ` · Spd ${l.liveSpread > 0 ? '+' : ''}${l.liveSpread}` : ''}</span>
+                <span class="${(l.evPct ?? 0) >= 2 ? 'text-emerald' : 't2'}">Fair ${l.fairT0}%${l.edgePct != null ? ` · Edge ${l.edgePct >= 0 ? '+' : ''}${l.edgePct}% (EV ${l.evPct >= 0 ? '+' : ''}${l.evPct}%)` : ''}</span>
+              </div>
+              ${l.mlT5 != null ? `
+                <div style="display:flex;justify-content:space-between;gap:8px;">
+                  <span class="t3">t+5: ${l.mlT5 > 0 ? '+' : ''}${l.mlT5} (Fair ${l.fairT5}%)</span>
+                  <span class="${l.llvBps >= 0 ? 'text-emerald' : 'text-rose'}" style="font-weight:700;">LLV ${l.llvBps >= 0 ? '+' : ''}${l.llvBps} bps</span>
+                </div>
+              ` : `
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <input type="number" inputmode="numeric" data-t5-input="${escHtml(l.id)}" placeholder="t+5 ML (e.g. +210)" class="input-field" style="height:28px;font-size:10px;" />
+                  <button type="button" data-t5-save="${escHtml(l.id)}" class="btn-t5-save btn btn-xs btn-emerald-soft">Save t+5</button>
+                </div>
+              `}
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- Compact Collapsible Hedge / Cashout & Free-Roll Calculator -->
+        <details class="section-sep" style="display:flex;flex-direction:column;gap:8px;">
+          <summary class="t1" style="font-size:11px;font-weight:600;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;">
+            <span>Live Hedge / Cashout &amp; Free-Roll Calculator</span>
+            <span class="mono t3" style="font-size:10px;">Expand ▾</span>
+          </summary>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+            <div class="grid-3">
+              <input id="hedge-entry-ml" type="number" inputmode="numeric" placeholder="Entry ML (+240)" class="input-field" aria-label="Original entry moneyline" />
+              <input id="hedge-stake" type="number" inputmode="decimal" placeholder="Stake ($100)" value="100" class="input-field" aria-label="Original stake amount" />
+              <input id="hedge-opp-ml" type="number" inputmode="numeric" placeholder="${escHtml(a.leadTeam)} ML (${!a.isPregame && !g.finished ? probToAmericanML(1 - a.wp) : -120})" class="input-field" aria-label="Current live opposite moneyline" />
+            </div>
+            <div id="hedge-calc-out" class="card-box mono t3" style="padding:8px 10px;font-size:10px;line-height:1.5;">
+              Enter your entry ML + stake and current ${escHtml(a.leadTeam)} live ML to compute exact equal-profit hedge &amp; free-roll stakes.
+            </div>
+          </div>
+        </details>
+      `;
+
+      document.querySelectorAll('.btn-d-vote').forEach(btn => {
+        btn.addEventListener('click', () => voteReport(g.id, btn.dataset.dTag, btn.dataset.dAct));
+      });
+      const updatePricePreview = () => {
+        const prevEl = document.getElementById('drawer-price-edge-preview');
+        const mlIn = document.getElementById('drawer-ml-input');
+        const oppIn = document.getElementById('drawer-opp-ml-input');
+        if (!prevEl || !mlIn) return;
+        const ml = parseInt(mlIn.value, 10);
+        const opp = oppIn && oppIn.value.trim() !== '' ? parseInt(oppIn.value, 10) : null;
+        const pe = computePriceEdge(a.wpPct, ml, opp);
+        if (!pe) {
+          prevEl.className = 'mono t3';
+          prevEl.textContent = `Enter book ML above for live Price Edge vs. Model (${a.wpPct.toFixed(1)}% · Break-Even ${a.breakEvenML !== null ? (a.breakEvenML > 0 ? '+' : '') + a.breakEvenML : '—'}).`;
+          return;
+        }
+        prevEl.className = `mono ${pe.evPct >= 3 ? 'text-emerald' : pe.edgePct >= 1.5 ? 'text-amber' : 'text-rose'}`;
+        prevEl.textContent = `${pe.verdict}: Book Fair ${pe.fairBookPct}% (${pe.devigMode}) vs. Model ${a.wpPct.toFixed(1)}% → Edge ${pe.edgePct >= 0 ? '+' : ''}${pe.edgePct}% (EV ${pe.evPct >= 0 ? '+' : ''}${pe.evPct}%)`;
+      };
+      const mlInpEl = document.getElementById('drawer-ml-input');
+      const oppInpEl = document.getElementById('drawer-opp-ml-input');
+      if (mlInpEl) mlInpEl.addEventListener('input', updatePricePreview);
+      if (oppInpEl) oppInpEl.addEventListener('input', updatePricePreview);
+      document.getElementById('btn-log-price').addEventListener('click', () => logPriceNote(g.id));
+      document.getElementById('btn-export-log').addEventListener('click', exportLogCsv);
+      document.querySelectorAll('.btn-t5-save').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.t5Save;
+          const inp = document.querySelector(`[data-t5-input="${CSS.escape(id)}"]`);
+          if (inp) recordT5Line(id, inp.value);
+        });
+      });
+
+      const updateHedgeCalc = () => {
+        const out = document.getElementById('hedge-calc-out');
+        const eEl = document.getElementById('hedge-entry-ml');
+        const sEl = document.getElementById('hedge-stake');
+        const oEl = document.getElementById('hedge-opp-ml');
+        if (!out || !eEl || !sEl || !oEl) return;
+        const entryML = parseInt(eEl.value, 10);
+        const stake = parseFloat(sEl.value);
+        const defaultOpp = (!a.isPregame && !g.finished) ? probToAmericanML(1 - a.wp) : -120;
+        const oppML = oEl.value.trim() !== '' ? parseInt(oEl.value, 10) : defaultOpp;
+        const plan = computeHedgePlan(entryML, stake, oppML);
+        if (!plan) {
+          out.className = 'card-box mono t3';
+          out.textContent = `Enter valid American entry ML (e.g. +240) and stake to compute hedge stakes vs. ${a.leadTeam} (${oppML > 0 ? '+' : ''}${oppML}).`;
+          return;
+        }
+        out.className = `card-box mono ${plan.lockedProfit > 0 ? 'text-emerald' : 't2'}`;
+        out.innerHTML =
+          `<div><strong>Equal-Profit Hedge:</strong> Bet <strong>$${plan.equalHedgeStake.toFixed(2)}</strong> on ${escHtml(a.leadTeam)} (${oppML > 0 ? '+' : ''}${oppML}) → Lock <strong>${plan.lockedProfit >= 0 ? '+' : ''}$${plan.lockedProfit.toFixed(2)}</strong> (${plan.lockedRoiPct >= 0 ? '+' : ''}${plan.lockedRoiPct}% ROI)</div>` +
+          `<div style="margin-top:3px;"><strong>Free-Roll Hedge:</strong> Bet <strong>$${plan.freeRollStake.toFixed(2)}</strong> on ${escHtml(a.leadTeam)} → $0 loss if ${escHtml(a.leadTeam)} wins, <strong>${plan.freeRollWinProfit >= 0 ? '+' : ''}$${plan.freeRollWinProfit.toFixed(2)}</strong> if ${escHtml(a.trailTeam)} wins</div>`;
+      };
+      ['hedge-entry-ml', 'hedge-stake', 'hedge-opp-ml'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', updateHedgeCalc);
+      });
+    }
+
+    function renderAuditDrawer() {
+      const weeks = ['ALL', ...Array.from(new Set(state.auditLedger.map(r => r.week)))];
+      const rows = getFilteredAuditRows();
+      const st = computeAuditStats(rows);
+
+      document.getElementById('audit-body').innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+          <div style="display:flex;gap:6px;">
+            <button type="button" data-audit-src="live" class="audit-src-btn btn btn-sm ${state.auditSourceFilter === 'live' ? 'btn-primary' : 'btn-subtle'}">Live ESPN Only</button>
+            <button type="button" data-audit-src="all" class="audit-src-btn btn btn-sm ${state.auditSourceFilter === 'all' ? 'btn-primary' : 'btn-subtle'}">Include Demo</button>
+          </div>
+          <select id="audit-week-select" class="sort-select-full mono" style="min-height:32px;padding:4px 8px;">
+            ${weeks.map(w => `<option value="${escHtml(w)}" ${w === state.auditWeekFilter ? 'selected' : ''}>${w === 'ALL' ? 'All Weeks' : escHtml(w)}</option>`).join('')}
+          </select>
+        </div>
+
+        <div class="grid-2 tabular">
+          <div class="card-box">
+            <div class="mono t3" style="font-size:10px;text-transform:uppercase;">Outright Win (Act vs Exp)</div>
+            <div class="mono t1" style="font-size:18px;font-weight:700;margin-top:2px;">${st.graded ? `${st.actualPct.toFixed(0)}%` : '—'}</div>
+            <div class="mono t3" style="font-size:10px;">${st.graded ? `${st.wins}/${st.graded} won · Exp ${st.expectedPct.toFixed(0)}%` : `${st.open} open window${st.open === 1 ? '' : 's'}`}</div>
+          </div>
+          <div class="card-box">
+            <div class="mono t3" style="font-size:10px;text-transform:uppercase;">Brier Score (Lower = Better)</div>
+            <div class="mono ${st.brier !== null && st.brier <= 0.19 ? 'text-emerald' : 't1'}" style="font-size:18px;font-weight:700;margin-top:2px;">${st.brier !== null ? st.brier.toFixed(3) : '—'}</div>
+            <div class="mono t3" style="font-size:10px;">${st.espnBrier !== null ? `ESPN baseline: ${st.espnBrier.toFixed(3)}` : 'Target < 0.200'}</div>
+          </div>
+          <div class="card-box">
+            <div class="mono t3" style="font-size:10px;text-transform:uppercase;">Fair Live Spread Cover</div>
+            <div class="mono text-blue" style="font-size:18px;font-weight:700;margin-top:2px;">${st.fairCoverPct !== null ? `${st.fairCoverPct.toFixed(0)}%` : '—'}</div>
+            <div class="mono t3" style="font-size:10px;">${st.rallyPct !== null ? `${st.rallyPct.toFixed(0)}% reached 1-score/45% WP` : 'Vs. Vegas-fair live line'}</div>
+          </div>
+          <div class="card-box">
+            <div class="mono t3" style="font-size:10px;text-transform:uppercase;">Calibration Gap</div>
+            <div class="mono t1" style="font-size:18px;font-weight:700;margin-top:2px;">${st.graded ? `${(st.actualPct - st.expectedPct) >= 0 ? '+' : ''}${(st.actualPct - st.expectedPct).toFixed(1)}%` : '—'}</div>
+            <div class="mono t3" style="font-size:10px;">${st.graded ? (Math.abs(st.actualPct - st.expectedPct) <= 5 ? 'Well calibrated' : (st.actualPct < st.expectedPct ? 'Running hot' : 'Conservative')) : 'Awaiting finals'}</div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button id="btn-copy-audit" type="button" class="btn btn-emerald" style="flex:1;">Copy Weekly Report</button>
+          <button id="btn-export-audit" type="button" class="btn btn-subtle">Export CSV</button>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;">
+          <button id="btn-clear-demo" type="button" class="btn btn-xs btn-subtle">Clear Demo</button>
+          ${state.confirmResetAudit
+            ? `<button id="btn-confirm-reset-audit" type="button" class="btn btn-xs btn-danger">Confirm Clear All</button>
+               <button id="btn-cancel-reset-audit" type="button" class="btn btn-xs btn-subtle">Cancel</button>`
+            : `<button id="btn-reset-audit" type="button" class="btn btn-xs btn-rose-soft">Reset All</button>`}
+        </div>
+
+        <div class="section-sep" style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="t1" style="font-size:11px;font-weight:600;">Captured Comeback Windows (${rows.length})</span>
+            <span class="mono t3" style="font-size:10px;">Auto-grades on FINAL</span>
+          </div>
+          ${rows.length ? rows.map(r => {
+            const stCls = r.status === 'WON' ? 'b-emerald' : r.status === 'LOST' ? 'b-rose' : r.status === 'TIE' ? 'b-amber' : 'b-blue';
+            return `
+              <div class="card-box tabular" style="display:flex;flex-direction:column;gap:6px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <div class="t1 truncate" style="font-weight:600;font-size:12px;">${escHtml(r.trailTeam)} in ${escHtml(r.matchup)} <span class="mono t3" style="font-size:10px;font-weight:400;">· ${escHtml(r.week)}${r.betAngle ? ' · ' + escHtml(r.betAngle) : ''}</span></div>
+                  <span class="badge ${stCls}">${escHtml(r.status)}</span>
+                </div>
+                <div class="mono t2" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;font-size:11px;">
+                  <span>Locked ${escHtml(r.lockedAt)} · Model ${r.entryWpPct}% · R${r.viabilityScore}</span>
+                  <span>Peak ${r.peakWpAfter}% · Best ${r.minDeficitAfter <= 0 ? 'Led' : '-' + r.minDeficitAfter}</span>
+                </div>
+                ${r.optTimingLabel ? `<div class="mono t3" style="font-size:10px;">1st Optimal: ${escHtml(r.optTimingLabel)} @ ${escHtml(r.optEntryAt)} · Model ${r.optWpPct}% · Fair ${r.optFairSpread >= 0 ? '+' : ''}${r.optFairSpread}${r.optCoveredFairSpread !== null && r.optCoveredFairSpread !== undefined ? ` (${r.optCoveredFairSpread ? 'Covered' : 'Missed'})` : ''}</div>` : ''}
+                ${r.status === 'OPEN' ? `
+                  <div style="display:flex;gap:6px;padding-top:2px;">
+                    <button type="button" data-grade-id="${escHtml(r.id)}" data-grade-val="WON" class="btn-grade-audit btn btn-xs btn-emerald-soft mono">Mark Won</button>
+                    <button type="button" data-grade-id="${escHtml(r.id)}" data-grade-val="LOST" class="btn-grade-audit btn btn-xs btn-rose-soft mono">Mark Lost</button>
+                    <button type="button" data-grade-id="${escHtml(r.id)}" data-grade-val="TIE" class="btn-grade-audit btn btn-xs btn-subtle mono">Tie</button>
+                  </div>
+                ` : (r.finalScore ? `<div class="mono t3" style="font-size:10px;">Final: ${escHtml(r.finalScore)}${r.entryFairSpread != null ? ` · Fair Line ${r.entryFairSpread >= 0 ? '+' : ''}${r.entryFairSpread} (${r.coveredFairSpread ? 'Covered' : 'Missed'})` : ''}</div>` : '')}
+              </div>`;
+          }).join('') : `
+            <div class="card-box" style="text-align:center;padding:24px 16px;">
+              <div class="t1" style="font-weight:600;font-size:12px;">No ${state.auditSourceFilter === 'live' ? 'Live ESPN ' : ''}Locked Windows Yet</div>
+              <p class="t3" style="margin:6px 0 0;font-size:11px;line-height:1.5;">Turn on <strong>Live Watch</strong> during NFL games. When a Fav/Close (≤+2.5) trailing team holds above threshold for 2 distinct polls with Rally Index ≥ 55 (outside Opp Driving), it locks here and auto-grades at Final.</p>
+            </div>
+          `}
+        </div>
+      `;
+
+      document.querySelectorAll('.audit-src-btn').forEach(b => {
+        b.addEventListener('click', () => { state.auditSourceFilter = b.dataset.auditSrc; renderAuditDrawer(); });
+      });
+      const wkSel = document.getElementById('audit-week-select');
+      if (wkSel) wkSel.addEventListener('change', e => { state.auditWeekFilter = e.target.value; renderAuditDrawer(); });
+      document.getElementById('btn-copy-audit').addEventListener('click', copyWeeklyAuditSummary);
+      document.getElementById('btn-export-audit').addEventListener('click', exportAuditCsv);
+      document.getElementById('btn-clear-demo').addEventListener('click', () => clearAuditEntries(true));
+      const rstBtn = document.getElementById('btn-reset-audit');
+      if (rstBtn) rstBtn.addEventListener('click', () => { state.confirmResetAudit = true; renderAuditDrawer(); });
+      const cfmBtn = document.getElementById('btn-confirm-reset-audit');
+      if (cfmBtn) cfmBtn.addEventListener('click', () => clearAuditEntries(false));
+      const cncBtn = document.getElementById('btn-cancel-reset-audit');
+      if (cncBtn) cncBtn.addEventListener('click', () => { state.confirmResetAudit = false; renderAuditDrawer(); });
+      document.querySelectorAll('.btn-grade-audit').forEach(b => {
+        b.addEventListener('click', () => markAuditResult(b.dataset.gradeId, b.dataset.gradeVal));
+      });
+    }
+
+    function setTheme(theme) {
+      state.theme = theme;
+      document.documentElement.classList.toggle('dark', theme === 'dark');
+      const btn = document.getElementById('btn-theme');
+      if (btn) btn.innerHTML = theme === 'dark' ? ICONS.sun : ICONS.moon;
+      try { localStorage.setItem('comeback_ticker_theme', theme); } catch (e) {}
+    }
+
+    function updateSoundIcon() {
+      const btn = document.getElementById('btn-sound');
+      if (btn) btn.innerHTML = state.soundEnabled ? ICONS.volOn : ICONS.volOff;
+    }
+
+    function initApp() {
+      try {
+        const saved = localStorage.getItem('comeback_ticker_theme');
+        if (saved === 'light' || saved === 'dark') state.theme = saved;
+      } catch (e) {}
+      setTheme(state.theme);
+      updateSoundIcon();
+      toggleSim(false);
+      loadPersonalLog();
+      loadAuditLedger();
+      seedFieldReports();
+      seedWpHistory();
+      syncAuditLedger();
+
+      document.getElementById('btn-live-watch').addEventListener('click', () => setLiveWatch(!state.liveWatchActive));
+      document.getElementById('btn-open-audit').addEventListener('click', openAuditDrawer);
+      document.getElementById('btn-close-audit').addEventListener('click', () => closeAuditDrawer(true));
+      document.getElementById('btn-sim-toggle').addEventListener('click', () => toggleSim());
+      document.getElementById('btn-step').addEventListener('click', stepSim);
+      document.getElementById('btn-refresh-espn').addEventListener('click', fetchEspnLive);
+      document.getElementById('btn-notify-toggle').addEventListener('click', toggleNotifications);
+      document.getElementById('btn-wakelock-toggle').addEventListener('click', () => toggleWakeLock(false));
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && state.liveWatchActive && state.wakeLockActive && !state.wakeLockSentinel) {
+          toggleWakeLock(false);
+        }
+      });
+      document.getElementById('btn-test-alert').addEventListener('click', () => { unlockAudio(); playChime(); showToast('Alert chime active.', 'success'); });
+      document.getElementById('btn-theme').addEventListener('click', () => setTheme(state.theme === 'dark' ? 'light' : 'dark'));
+      document.getElementById('btn-sound').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        if (state.soundEnabled) unlockAudio();
+        updateSoundIcon();
+      });
+
+      const syncThreshold = val => {
+        state.alertThreshold = parseInt(val, 10);
+        const deskSel = document.getElementById('alert-threshold');
+        const mobSel = document.getElementById('alert-threshold-mobile');
+        if (deskSel) deskSel.value = String(state.alertThreshold);
+        if (mobSel) mobSel.value = String(state.alertThreshold);
+        renderAll();
+        evaluateAlerts(false);
+      };
+      document.getElementById('alert-threshold').addEventListener('change', e => syncThreshold(e.target.value));
+      const mobThreshold = document.getElementById('alert-threshold-mobile');
+      if (mobThreshold) mobThreshold.addEventListener('change', e => syncThreshold(e.target.value));
+
+      document.getElementById('sort-select').addEventListener('change', e => {
+        state.sort = e.target.value;
+        renderTickerRows();
+      });
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filter = btn.dataset.filter;
+          document.querySelectorAll('.filter-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.filter === state.filter);
+          });
+          renderTickerRows();
+        });
+      });
+      document.getElementById('btn-alert-inspect').addEventListener('click', () => {
+        if (state.topAlertGameId) openDrawer(state.topAlertGameId);
+      });
+      document.getElementById('btn-close-drawer').addEventListener('click', () => closeDrawer(true));
+      document.getElementById('drawer-backdrop').addEventListener('click', () => {
+        closeDrawer(true);
+        closeAuditDrawer(true);
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          if (state.inspectedGameId) closeDrawer(true);
+          if (state.auditOpen) closeAuditDrawer(true);
+        }
+      });
+
+      renderAll();
+      evaluateAlerts(false);
+    }
+
+    // Export pure engine surface for fixture-based Node.js unit testing
+    window.__COMEBACK_ENGINE__ = {
+      state,
+      normalizeAbbr,
+      resolveYardsToEndzone,
+      parseEspnSpread,
+      extractActiveQbFromSummary,
+      extractLiveInjuriesFromSummary,
+      parseEspnSummaryPayload,
+      mapEspnEventToGame,
+      evaluateGame,
+      devigPower,
+      estimateFairSingleSide,
+      probToAmericanML,
+      computePriceEdge,
+      computeHedgePlan,
+      computeAdaptivePollMs,
+      americanToImplied,
+      isValidAmericanOdds,
+      vegasFairLiveSpread,
+      escHtml,
+      csvEscape,
+      pushWpHistory,
+      applyEnrichment,
+      evaluateAlerts,
+      syncAuditLedger,
+      computeAuditStats,
+      logPriceNote,
+      recordT5Line,
+      voteReport,
+      savePersonalLog,
+      loadPersonalLog,
+      getStateSig
+    };
+
+    if (typeof document !== 'undefined') {
+      window.addEventListener('DOMContentLoaded', initApp);
+    }
+  })();
+  </script>
+</body>
+</html>
