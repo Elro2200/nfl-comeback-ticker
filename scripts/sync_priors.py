@@ -19,6 +19,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_EXPORT = os.path.join(ROOT, 'audit', 'model_export_v3_2.json')
 DEFAULT_HTML = os.path.join(ROOT, 'Comeback_Ticker_v3_2.html')
+DEFAULT_PAGES_HTML = os.path.join(ROOT, 'docs', 'index.html')
 
 
 def fmt_signed(val, digits=4):
@@ -126,30 +127,45 @@ def sync_html_with_export(html_text, export_data, use_full_weights=False):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Sync audit/model_export_v3_2.json into Comeback_Ticker_v3_2.html')
+    parser = argparse.ArgumentParser(description='Sync audit/model_export_v3_2.json into Comeback_Ticker_v3_2.html (and docs/index.html)')
     parser.add_argument('--export', default=DEFAULT_EXPORT, help='Path to model_export_v3_2.json')
-    parser.add_argument('--html', default=DEFAULT_HTML, help='Path to target HTML file')
+    parser.add_argument('--html', action='append', help='Target HTML file(s); defaults to Comeback_Ticker_v3_2.html and docs/index.html if present')
     parser.add_argument('--use-full-weights', action='store_true', help='Use full 2024-2026 weights instead of OOS train weights')
     parser.add_argument('--check', action='store_true', help='Check whether HTML matches export without modifying files')
     args = parser.parse_args()
 
     with open(args.export, 'r', encoding='utf-8') as f:
         export_data = json.load(f)
-    with open(args.html, 'r', encoding='utf-8') as f:
-        orig_html = f.read()
 
-    synced_html = sync_html_with_export(orig_html, export_data, use_full_weights=args.use_full_weights)
+    if args.html:
+        targets = args.html
+    else:
+        targets = [DEFAULT_HTML]
+        if os.path.exists(DEFAULT_PAGES_HTML):
+            targets.append(DEFAULT_PAGES_HTML)
+
+    drifted = []
+    for target in targets:
+        with open(target, 'r', encoding='utf-8') as f:
+            orig_html = f.read()
+        synced_html = sync_html_with_export(orig_html, export_data, use_full_weights=args.use_full_weights)
+        rel = os.path.relpath(target, ROOT)
+        if args.check:
+            if synced_html != orig_html:
+                drifted.append(rel)
+            continue
+        with open(target, 'w', encoding='utf-8') as f:
+            f.write(synced_html)
+        print(f"Synced MODEL_WEIGHTS, {len(export_data['referee_shadow_residuals'])} referees, "
+              f"{len(export_data['qb_shrink_epa_latest'])} QBs, and {len(export_data['team_rally_priors_latest'])} teams into {rel}.")
+
     if args.check:
-        if synced_html != orig_html:
-            print('DRIFT DETECTED: HTML priors/weights differ from model export. Run: python3 scripts/sync_priors.py')
+        if drifted:
+            print(f"DRIFT DETECTED in {', '.join(drifted)}. Run: python3 scripts/sync_priors.py")
             sys.exit(1)
-        print('OK: HTML priors and weights match audit/model_export_v3_2.json exactly.')
+        rels = ', '.join(os.path.relpath(t, ROOT) for t in targets)
+        print(f"OK: HTML priors and weights match audit/model_export_v3_2.json exactly ({rels}).")
         return
-
-    with open(args.html, 'w', encoding='utf-8') as f:
-        f.write(synced_html)
-    print(f"Synced MODEL_WEIGHTS, {len(export_data['referee_shadow_residuals'])} referees, "
-          f"{len(export_data['qb_shrink_epa_latest'])} QBs, and {len(export_data['team_rally_priors_latest'])} teams into {os.path.basename(args.html)}.")
 
 
 if __name__ == '__main__':

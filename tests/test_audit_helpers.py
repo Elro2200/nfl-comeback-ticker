@@ -105,6 +105,14 @@ class TestAuditHelpers(unittest.TestCase):
         self.assertEqual(synced, html, 'Comeback_Ticker_v3_2.html should be strictly synced with model_export_v3_2.json')
         self.assertIn("'Brock Purdy'", synced)
         self.assertIn("'Josh Allen'", synced)
+        if os.path.exists(sp.DEFAULT_PAGES_HTML):
+            with open(sp.DEFAULT_PAGES_HTML, 'r', encoding='utf-8') as f:
+                pages_html = f.read()
+            self.assertEqual(
+                sp.sync_html_with_export(pages_html, exp),
+                pages_html,
+                'docs/index.html should be strictly synced with model_export_v3_2.json'
+            )
 
 
 if __name__ == '__main__':

@@ -1,5 +1,12 @@
 {
   "version": "3.2",
+  "audit_meta": {
+    "total_games": 794,
+    "total_plays": 137259,
+    "latest_season": 2026,
+    "latest_season_games": 224,
+    "latest_season_max_week": 15
+  },
   "train_seasons": [
     2024,
     2025
@@ -32,306 +39,307 @@
     -0.0161
   ],
   "weights_full": [
-    0.0774,
-    0.791,
-    0.6228,
-    0.0605,
-    -0.0471,
-    0.0654,
-    0.0354,
-    -0.0383,
-    0.1814,
-    0.1573,
-    -0.0259
+    0.1442,
+    0.7925,
+    0.6179,
+    0.0637,
+    -0.0331,
+    0.0311,
+    -0.0033,
+    -0.0548,
+    0.1551,
+    0.1283,
+    -0.0247
   ],
   "qb_shrink_epa_latest": {
-    "A.Dalton": -0.0473,
-    "A.Richardson": -0.0269,
+    "A.Dalton": -0.0262,
+    "A.Richardson": -0.0342,
     "A.Rodgers": -0.0206,
-    "B.Mayfield": 0.0097,
-    "B.Nix": 0.0316,
-    "B.Purdy": 0.1592,
-    "B.Young": 0.0135,
-    "C.Stroud": 0.0398,
-    "C.Williams": 0.0447,
+    "B.Mayfield": -0.0046,
+    "B.Nix": 0.036,
+    "B.Purdy": 0.1617,
+    "B.Young": 0.0304,
+    "C.Stroud": 0.0282,
+    "C.Williams": 0.0506,
     "D.Carr": 0.0143,
     "D.Jones": -0.0546,
-    "D.Prescott": 0.1016,
+    "D.Prescott": 0.0999,
     "D.Watson": -0.0253,
     "G.Minshew": -0.0248,
-    "G.Smith": -0.0005,
-    "J.Allen": 0.1082,
-    "J.Brissett": -0.0136,
-    "J.Burrow": 0.1153,
-    "J.Daniels": -0.0097,
+    "G.Smith": 0.0051,
+    "J.Allen": 0.1155,
+    "J.Brissett": -0.019,
+    "J.Burrow": 0.1131,
+    "J.Daniels": -0.0056,
     "J.Fields": -0.029,
-    "J.Goff": 0.1382,
-    "J.Herbert": -0.0259,
+    "J.Goff": 0.1364,
+    "J.Herbert": -0.0258,
     "J.Hurts": 0.0254,
-    "J.Love": 0.1092,
-    "K.Cousins": 0.0546,
+    "J.Love": 0.1121,
+    "K.Cousins": 0.0466,
     "K.Murray": 0.0055,
     "L.Jackson": 0.1082,
-    "M.Stafford": 0.0888,
-    "M.Willis": -0.0181,
-    "P.Mahomes": 0.0905,
-    "S.Darnold": 0.0431,
-    "T.Lawrence": 0.0614,
+    "M.Stafford": 0.0917,
+    "M.Willis": -0.0233,
+    "P.Mahomes": 0.0806,
+    "S.Darnold": 0.0484,
+    "T.Lawrence": 0.0616,
     "T.Tagovailoa": 0.0303,
-    "T.Taylor": -0.0289,
+    "T.Taylor": -0.0252,
     "W.Levis": -0.0558,
     "C.Rush": -0.0904,
     "A.O'Connell": -0.0136,
     "D.Maye": 0.0766,
     "D.Mills": -0.0393,
     "M.Jones": 0.0255,
-    "J.Flacco": -0.0359,
+    "J.Flacco": -0.0358,
     "J.Johnson": -0.0535,
-    "M.Rudolph": 0.008,
+    "M.Rudolph": -0.0277,
     "T.Huntley": -0.0137,
     "J.Winston": -0.0394,
-    "M.Mariota": 0.0172,
-    "S.Rattler": -0.0508,
+    "M.Mariota": 0.0196,
+    "S.Rattler": -0.0516,
     "D.Lock": 0.0286,
-    "K.Pickett": -0.0466,
+    "K.Pickett": -0.051,
     "M.Penix": -0.0323,
     "R.Wilson": -0.0246,
     "T.Lance": -0.0738,
-    "T.DeVito": -0.0566,
+    "T.DeVito": -0.0336,
     "T.Bagent": -0.0258,
     "C.Wentz": -0.041,
-    "T.McKee": -0.0509,
-    "J.Milton": -0.0584,
-    "C.Ward": -0.0566,
-    "J.McCarthy": -0.0238,
+    "T.McKee": -0.0515,
+    "J.Milton": -0.0448,
+    "C.Ward": -0.052,
+    "J.McCarthy": -0.012,
     "D.Gabriel": -0.0626,
     "J.Browning": -0.0602,
     "M.Brosmer": -0.089,
     "T.Shough": -0.002,
     "J.Dart": 0.0286,
-    "Q.Ewers": -0.024,
-    "K.Slovis": -0.0179,
-    "S.Sanders": -0.0266,
+    "Q.Ewers": -0.0481,
+    "K.Slovis": -0.0361,
+    "S.Sanders": -0.0303,
     "B.Cook": -0.0921,
     "P.Rivers": -0.0297,
     "C.Keenum": -0.0138,
-    "F.Mendoza": -0.038,
+    "F.Mendoza": -0.0331,
     "J.Fagnano": -0.0821,
     "D.Uiagalelei": -0.0505,
+    "C.Beck": -0.0501,
     "K.McCord": -0.0975
   },
   "team_rally_priors_latest": {
     "ARI": {
-      "passEpa": 6.73,
-      "explosive": 5.06,
-      "passPro": 6.81,
-      "index": 6.25
+      "passEpa": 6.72,
+      "explosive": 5.15,
+      "passPro": 6.87,
+      "index": 6.29
     },
     "ATL": {
-      "passEpa": 6.28,
-      "explosive": 6.09,
-      "passPro": 8.07,
-      "index": 6.67
+      "passEpa": 6.33,
+      "explosive": 6.06,
+      "passPro": 8.08,
+      "index": 6.69
     },
     "BAL": {
-      "passEpa": 7.52,
-      "explosive": 6.48,
-      "passPro": 6.87,
-      "index": 7.05
+      "passEpa": 7.42,
+      "explosive": 6.38,
+      "passPro": 6.86,
+      "index": 6.97
     },
     "BUF": {
-      "passEpa": 8.61,
-      "explosive": 7.03,
-      "passPro": 7.84,
-      "index": 7.94
+      "passEpa": 8.71,
+      "explosive": 7.12,
+      "passPro": 7.76,
+      "index": 8.0
     },
     "CAR": {
-      "passEpa": 7.1,
-      "explosive": 5.93,
-      "passPro": 7.06,
-      "index": 6.74
+      "passEpa": 7.32,
+      "explosive": 6.03,
+      "passPro": 7.13,
+      "index": 6.89
     },
     "CHI": {
-      "passEpa": 7.43,
-      "explosive": 6.45,
-      "passPro": 7.62,
-      "index": 7.18
+      "passEpa": 7.51,
+      "explosive": 6.59,
+      "passPro": 7.48,
+      "index": 7.23
     },
     "CIN": {
-      "passEpa": 8.13,
-      "explosive": 5.66,
-      "passPro": 7.79,
-      "index": 7.3
+      "passEpa": 8.11,
+      "explosive": 5.64,
+      "passPro": 7.87,
+      "index": 7.31
     },
     "CLE": {
       "passEpa": 5.81,
-      "explosive": 5.24,
-      "passPro": 5.56,
-      "index": 5.58
+      "explosive": 5.28,
+      "passPro": 5.59,
+      "index": 5.6
     },
     "DAL": {
-      "passEpa": 8.14,
-      "explosive": 6.0,
-      "passPro": 8.49,
-      "index": 7.59
+      "passEpa": 8.12,
+      "explosive": 6.02,
+      "passPro": 8.4,
+      "index": 7.56
     },
     "DEN": {
-      "passEpa": 7.39,
-      "explosive": 5.73,
-      "passPro": 8.83,
-      "index": 7.25
+      "passEpa": 7.45,
+      "explosive": 5.75,
+      "passPro": 8.94,
+      "index": 7.31
     },
     "DET": {
-      "passEpa": 9.02,
-      "explosive": 6.83,
-      "passPro": 7.69,
-      "index": 8.03
+      "passEpa": 8.99,
+      "explosive": 6.75,
+      "passPro": 7.72,
+      "index": 8.0
     },
     "GNB": {
-      "passEpa": 8.51,
-      "explosive": 7.43,
+      "passEpa": 8.56,
+      "explosive": 7.34,
       "passPro": 7.99,
-      "index": 8.06
+      "index": 8.05
     },
     "HOU": {
-      "passEpa": 7.43,
-      "explosive": 5.95,
-      "passPro": 7.53,
-      "index": 7.01
+      "passEpa": 7.28,
+      "explosive": 5.9,
+      "passPro": 7.58,
+      "index": 6.94
     },
     "IND": {
-      "passEpa": 6.17,
-      "explosive": 5.44,
-      "passPro": 7.59,
-      "index": 6.31
-    },
-    "JAX": {
-      "passEpa": 7.8,
-      "explosive": 6.66,
-      "passPro": 7.77,
-      "index": 7.45
-    },
-    "KAN": {
-      "passEpa": 8.07,
-      "explosive": 5.91,
-      "passPro": 7.87,
-      "index": 7.37
-    },
-    "LAR": {
-      "passEpa": 8.19,
-      "explosive": 6.32,
-      "passPro": 8.45,
-      "index": 7.69
-    },
-    "LAC": {
-      "passEpa": 6.2,
-      "explosive": 5.46,
-      "passPro": 5.19,
-      "index": 5.73
-    },
-    "LVR": {
-      "passEpa": 6.73,
-      "explosive": 5.65,
-      "passPro": 6.18,
+      "passEpa": 6.1,
+      "explosive": 5.4,
+      "passPro": 7.6,
       "index": 6.27
     },
+    "JAX": {
+      "passEpa": 7.67,
+      "explosive": 6.51,
+      "passPro": 7.9,
+      "index": 7.38
+    },
+    "KAN": {
+      "passEpa": 7.94,
+      "explosive": 5.8,
+      "passPro": 7.85,
+      "index": 7.28
+    },
+    "LAR": {
+      "passEpa": 8.23,
+      "explosive": 6.29,
+      "passPro": 8.53,
+      "index": 7.72
+    },
+    "LAC": {
+      "passEpa": 6.15,
+      "explosive": 5.41,
+      "passPro": 5.23,
+      "index": 5.7
+    },
+    "LVR": {
+      "passEpa": 6.75,
+      "explosive": 5.72,
+      "passPro": 6.02,
+      "index": 6.26
+    },
     "MIA": {
-      "passEpa": 6.4,
-      "explosive": 5.47,
-      "passPro": 6.33,
-      "index": 6.1
+      "passEpa": 6.37,
+      "explosive": 5.5,
+      "passPro": 6.17,
+      "index": 6.06
     },
     "MIN": {
-      "passEpa": 6.24,
-      "explosive": 5.94,
-      "passPro": 5.94,
-      "index": 6.08
+      "passEpa": 6.19,
+      "explosive": 5.87,
+      "passPro": 5.78,
+      "index": 5.99
     },
     "NWE": {
-      "passEpa": 7.53,
-      "explosive": 6.83,
-      "passPro": 5.74,
-      "index": 6.87
+      "passEpa": 7.61,
+      "explosive": 6.68,
+      "passPro": 5.71,
+      "index": 6.86
     },
     "NOR": {
-      "passEpa": 6.58,
-      "explosive": 5.0,
-      "passPro": 6.87,
-      "index": 6.18
+      "passEpa": 6.57,
+      "explosive": 5.01,
+      "passPro": 6.81,
+      "index": 6.16
     },
     "NYG": {
-      "passEpa": 6.8,
-      "explosive": 5.85,
-      "passPro": 6.28,
-      "index": 6.38
+      "passEpa": 6.89,
+      "explosive": 5.87,
+      "passPro": 6.31,
+      "index": 6.44
     },
     "NYJ": {
-      "passEpa": 6.59,
-      "explosive": 5.41,
-      "passPro": 6.03,
-      "index": 6.1
+      "passEpa": 6.74,
+      "explosive": 5.55,
+      "passPro": 6.04,
+      "index": 6.21
     },
     "PHI": {
-      "passEpa": 6.71,
-      "explosive": 5.46,
-      "passPro": 6.13,
-      "index": 6.19
+      "passEpa": 6.77,
+      "explosive": 5.42,
+      "passPro": 6.05,
+      "index": 6.18
     },
     "PIT": {
-      "passEpa": 6.76,
-      "explosive": 5.91,
-      "passPro": 7.0,
-      "index": 6.56
+      "passEpa": 6.58,
+      "explosive": 5.84,
+      "passPro": 7.09,
+      "index": 6.49
     },
     "SEA": {
-      "passEpa": 7.82,
-      "explosive": 6.32,
-      "passPro": 6.8,
+      "passEpa": 7.89,
+      "explosive": 6.23,
+      "passPro": 6.81,
       "index": 7.12
     },
     "SFO": {
-      "passEpa": 9.01,
-      "explosive": 6.72,
-      "passPro": 8.26,
+      "passEpa": 9.05,
+      "explosive": 6.69,
+      "passPro": 8.25,
       "index": 8.14
     },
     "TAM": {
-      "passEpa": 6.81,
-      "explosive": 5.72,
-      "passPro": 6.44,
-      "index": 6.39
+      "passEpa": 6.59,
+      "explosive": 5.57,
+      "passPro": 6.43,
+      "index": 6.24
     },
     "TEN": {
-      "passEpa": 5.91,
-      "explosive": 5.17,
-      "passPro": 6.65,
-      "index": 5.87
+      "passEpa": 5.97,
+      "explosive": 5.07,
+      "passPro": 6.59,
+      "index": 5.86
     },
     "WAS": {
-      "passEpa": 7.08,
-      "explosive": 6.11,
-      "passPro": 6.86,
-      "index": 6.73
+      "passEpa": 7.14,
+      "explosive": 6.24,
+      "passPro": 6.85,
+      "index": 6.8
     }
   },
   "referee_shadow_residuals": {
-    "Adrian Hill": 0.0676,
+    "Adrian Hill": 0.0662,
+    "Bill Vinovich": 0.0537,
     "Tra Blake": 0.0536,
     "Brad Rogers": 0.0533,
     "Alex Moore": 0.0503,
-    "Bill Vinovich": 0.0463,
-    "Shawn Smith": 0.037,
-    "Shawn Hochuli": 0.0316,
+    "Shawn Smith": 0.0479,
+    "Shawn Hochuli": 0.0429,
     "John Hussey": 0.004,
-    "Brad Allen": -0.0145,
+    "Brad Allen": -0.0099,
+    "Clete Blakeman": -0.0115,
+    "Carl Cheffers": -0.0187,
     "Scott Novak": -0.0204,
-    "Clete Blakeman": -0.022,
-    "Carl Cheffers": -0.0276,
-    "Ronald Torbert": -0.0305,
-    "Craig Wrolstad": -0.0364,
-    "Alan Eck": -0.0663,
-    "Alex Kemp": -0.0677,
-    "Land Clark": -0.069,
-    "Clay Martin": -0.0701
+    "Craig Wrolstad": -0.025,
+    "Ronald Torbert": -0.0322,
+    "Land Clark": -0.0602,
+    "Alan Eck": -0.0673,
+    "Clay Martin": -0.0723,
+    "Alex Kemp": -0.0741
   }
 }

@@ -386,7 +386,7 @@ def compute_viability_v32(cap_index, qb_epa, sacks_allowed, ypp_diff, t_3pct, l_
 # FULL RETROACTIVE AUDIT RUNNER (Requires numpy, pandas, scipy, pyarrow)
 # =============================================================================
 
-def run_audit(seasons, no_download=False, skip_export=False):
+def run_audit(seasons, no_download=False, skip_export=False, refresh_latest=False):
     import numpy as np
     import pandas as pd
     from scipy.optimize import minimize
@@ -395,21 +395,29 @@ def run_audit(seasons, no_download=False, skip_export=False):
     data_dir = os.path.join(audit_dir, "nflverse_cache")
     os.makedirs(data_dir, exist_ok=True)
 
+    max_season = max(seasons)
     urls = {
         f"pbp_{yr}.parquet": f"https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_{yr}.parquet"
         for yr in seasons
     }
     urls["officials.parquet"] = "https://github.com/nflverse/nflverse-data/releases/download/officials/officials.parquet"
 
+    refresh_targets = {f"pbp_{max_season}.parquet", "officials.parquet"} if refresh_latest else set()
     for fn, url in urls.items():
         dest = os.path.join(data_dir, fn)
-        if not os.path.exists(dest):
+        should_fetch = (not os.path.exists(dest)) or (fn in refresh_targets)
+        if should_fetch:
             if no_download:
-                raise FileNotFoundError(f"Missing cached file {dest} (--no-download enabled)")
-            print(f"Downloading {fn} from nflverse-data...")
+                if not os.path.exists(dest):
+                    raise FileNotFoundError(f"Missing cached file {dest} (--no-download enabled)")
+                continue
+            action = "Refreshing" if os.path.exists(dest) else "Downloading"
+            print(f"{action} {fn} from nflverse-data...")
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=60) as resp, open(dest, "wb") as out_f:
+            tmp_dest = dest + ".tmp"
+            with urllib.request.urlopen(req, timeout=90) as resp, open(tmp_dest, "wb") as out_f:
                 out_f.write(resp.read())
+            os.replace(tmp_dest, dest)
 
     use_cols = [
         'season', 'week', 'season_type', 'game_id', 'home_team', 'away_team',
@@ -905,8 +913,16 @@ def run_audit(seasons, no_download=False, skip_export=False):
     if not skip_export:
         locks_df.to_csv(os.path.join(audit_dir, 'locked_windows_2024_2026.csv'), index=False)
         ref_all.to_csv(os.path.join(audit_dir, 'referee_crew_comeback_residuals_2024_2026.csv'), index=False)
+        latest_sub = pbp[pbp['season'] == max_season]
         export_bundle = {
             'version': '3.2',
+            'audit_meta': {
+                'total_games': int(pbp['game_id'].nunique()),
+                'total_plays': int(len(pbp)),
+                'latest_season': int(max_season),
+                'latest_season_games': int(latest_sub['game_id'].nunique()),
+                'latest_season_max_week': int(latest_sub['week'].max()) if len(latest_sub) else 0,
+            },
             'train_seasons': train_seasons,
             'test_season': test_season,
             'feature_names': V32_FEAT_NAMES,
@@ -928,9 +944,10 @@ def main():
     parser = argparse.ArgumentParser(description='NFL Comeback Ticker Causal Retroactive Audit (v3.2)')
     parser.add_argument('--seasons', nargs='+', type=int, default=[2024, 2025, 2026])
     parser.add_argument('--no-download', action='store_true', help='Fail instead of downloading missing Parquet files')
+    parser.add_argument('--refresh-latest', action='store_true', help='Re-download latest season PBP and officials Parquet files')
     parser.add_argument('--skip-export', action='store_true', help='Do not overwrite CSV/JSON artifacts')
     args = parser.parse_args()
-    run_audit(args.seasons, no_download=args.no_download, skip_export=args.skip_export)
+    run_audit(args.seasons, no_download=args.no_download, skip_export=args.skip_export, refresh_latest=args.refresh_latest)
 
 
 if __name__ == '__main__':
